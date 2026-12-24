@@ -341,3 +341,347 @@ ipcMain.handle('fonts:fetch-web-ttf', async (_event, family, weight = 'normal') 
     return null;
   }
 });
+
+function parseZipEntries(buf) {
+  const entries = [];
+  if (!buf || buf.length < 30) return entries;
+  // Find End of Central Directory (0x06054b50) for accurate sizes even when data descriptors are used
+  let eocdOff = -1;
+  const minOff = Math.max(0, buf.length - 65557);
+  for (let i = buf.length - 22; i >= minOff; i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) {
+      eocdOff = i;
+      break;
+    }
+  }
+  if (eocdOff >= 0) {
+    const cdCount = buf.readUInt16LE(eocdOff + 10);
+    let cdOff = buf.readUInt32LE(eocdOff + 16);
+    for (let idx = 0; idx < cdCount && cdOff + 46 <= buf.length; idx++) {
+      if (buf.readUInt32LE(cdOff) !== 0x02014b50) break;
+      const method = buf.readUInt16LE(cdOff + 10);
+      const compSize = buf.readUInt32LE(cdOff + 20);
+      const nameLen = buf.readUInt16LE(cdOff + 28);
+      const extraLen = buf.readUInt16LE(cdOff + 30);
+      const commentLen = buf.readUInt16LE(cdOff + 32);
+      const localOff = buf.readUInt32LE(cdOff + 42);
+      const name = buf.slice(cdOff + 46, cdOff + 46 + nameLen).toString('utf8');
+      cdOff += 46 + nameLen + extraLen + commentLen;
+      if (localOff + 30 > buf.length || buf.readUInt32LE(localOff) !== 0x04034b50) continue;
+      const lNameLen = buf.readUInt16LE(localOff + 26);
+      const lExtraLen = buf.readUInt16LE(localOff + 28);
+      const dataStart = localOff + 30 + lNameLen + lExtraLen;
+      if (dataStart + compSize > buf.length || compSize === 0) continue;
+      const raw = buf.slice(dataStart, dataStart + compSize);
+      try {
+        const data = method === 0 ? raw : method === 8 ? zlib.inflateRawSync(raw) : null;
+        if (data) entries.push({ name, data });
+      } catch (_) {}
+    }
+  }
+  return entries;
+}
+
+function dibToBmpDataUrl(dib) {
+  if (!dib || dib.length < 40) return null;
+  const headerSize = dib.readUInt32LE(0);
+  if (headerSize < 12 || headerSize > 124) return null;
+  const bpp = dib.readUInt16LE(14);
+  const colorsUsed = dib.readUInt32LE(32);
+  const paletteEntries = bpp <= 8 ? (colorsUsed || (1 << bpp)) : 0;
+  const pixelOffset = 14 + headerSize + paletteEntries * 4;
+  const fileHeader = Buffer.alloc(14);
+  fileHeader.write('BM', 0, 'ascii');
+  fileHeader.writeUInt32LE(14 + dib.length, 2);
+  fileHeader.writeUInt32LE(pixelOffset, 10);
+  return `data:image/bmp;base64,${Buffer.concat([fileHeader, dib]).toString('base64')}`;
+}
+
+function extractFromRiffCdr(buf) {
+  const images = [];
+  const texts = [];
+  const walk = (start, end) => {
+    let pos = start;
+    while (pos + 8 <= end) {
+      const id = buf.slice(pos, pos + 4).toString('ascii');
+      const size = buf.readUInt32LE(pos + 4);
+      const dataStart = pos + 8;
+      const dataEnd = Math.min(end, dataStart + size);
+      if (id === 'RIFF' || id === 'LIST') {
+        if (dataStart + 4 <= dataEnd) walk(dataStart + 4, dataEnd);
+      } else if (id === 'DISP' && dataEnd - dataStart > 44) {
+        const cfType = buf.readUInt32LE(dataStart);
+        if (cfType === 8) {
+          const url = dibToBmpDataUrl(buf.slice(dataStart + 4, dataEnd));
+          if (url) images.push({ name: 'CDR Preview.bmp', dataUrl: url });
+        }
+      } else if (id === 'bmp ' || id === 'dib ') {
+        const chunk = buf.slice(dataStart, dataEnd);
+        if (chunk.slice(0, 2).toString('ascii') === 'BM') {
+          images.push({ name: 'CDR Bitmap.bmp', dataUrl: `data:image/bmp;base64,${chunk.toString('base64')}` });
+        } else {
+          const url = dibToBmpDataUrl(chunk);
+          if (url) images.push({ name: 'CDR Bitmap.bmp', dataUrl: url });
+        }
+      }
+      pos = dataStart + size + (size % 2);
+      if (pos <= start) break;
+    }
+  };
+  if (buf.length >= 12 && buf.slice(0, 4).toString('ascii') === 'RIFF') {
+    walk(0, buf.length);
+  }
+  // Scan for embedded PNG/JPEG streams inside binary CDR chunks as fallback
+  if (!images.length) {
+    const pngSig = Buffer.from([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]);
+    const iend = Buffer.from('IEND');
+    let idx = buf.indexOf(pngSig);
+    while (idx >= 0 && images.length < 8) {
+      const endIdx = buf.indexOf(iend, idx + 8);
+      if (endIdx > idx) {
+        const pngBuf = buf.slice(idx, Math.min(buf.length, endIdx + 8));
+        images.push({ name: `Embedded Image ${images.length + 1}.png`, dataUrl: `data:image/png;base64,${pngBuf.toString('base64')}` });
+        idx = buf.indexOf(pngSig, endIdx + 8);
+      } else break;
+    }
+  }
+  return { images, texts };
+}
+
+const COREL_MISSING_MSG = 'Native .cdr open/export of proprietary CorelDRAW binaries requires CorelDRAW to be installed on this Windows PC (no CorelDRAW COM installation was detected).\n\nExport as SVG, PDF, or EPS instead — CorelDRAW imports all of those with editable vector paths and text.';
+
+function runPowerShellScript(scriptText, timeoutMs = 45000) {
+  return new Promise((resolve, reject) => {
+    if (process.platform !== 'win32') {
+      return reject(new Error('CorelDRAW COM automation is only supported on Windows.'));
+    }
+    const encoded = Buffer.from(scriptText, 'utf16le').toString('base64');
+    execFile(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded],
+      { timeout: timeoutMs, windowsHide: true, maxBuffer: 4 * 1024 * 1024 },
+      (err, stdout, stderr) => {
+        if (err) {
+          const msg = (stderr || stdout || err.message || 'PowerShell error').trim();
+          return reject(new Error(msg));
+        }
+        resolve((stdout || '').trim());
+      }
+    );
+  });
+}
+
+async function findCorelDrawProgId() {
+  if (process.platform !== 'win32') return null;
+  try {
+    const script = `
+if (Test-Path 'Registry::HKEY_CLASSES_ROOT\\CorelDRAW.Application') {
+  Write-Output 'CorelDRAW.Application'
+  exit 0
+}
+for ($v = 30; $v -ge 12; $v--) {
+  if (Test-Path "Registry::HKEY_CLASSES_ROOT\\CorelDRAW.Application.$v") {
+    Write-Output "CorelDRAW.Application.$v"
+    exit 0
+  }
+}`;
+    const out = await runPowerShellScript(script, 8000);
+    return out ? out.split(/\r?\n/)[0].trim() : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function psQuote(str) {
+  return `'${String(str).replace(/'/g, "''")}'`;
+}
+
+async function importNativeCdrViaCom(progId, buf, filePath) {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ppp-cdr-in-'));
+  const tmpCdr = filePath && fs.existsSync(filePath) ? filePath : path.join(tmpDir, 'input.cdr');
+  const tmpPdf = path.join(tmpDir, 'converted.pdf');
+  try {
+    if (tmpCdr !== filePath) fs.writeFileSync(tmpCdr, buf);
+    const script = `
+$ErrorActionPreference = 'Stop'
+$wasRunning = $false
+$app = $null
+$doc = $null
+try {
+  try {
+    $app = [System.Runtime.InteropServices.Marshal]::GetActiveObject(${psQuote(progId)})
+    $wasRunning = $true
+  } catch {
+    $app = New-Object -ComObject ${psQuote(progId)}
+  }
+  $app.Visible = $false
+  $doc = $app.OpenDocument(${psQuote(tmpCdr)})
+  $doc.PublishToPDF(${psQuote(tmpPdf)})
+} finally {
+  if ($doc) { try { $doc.Close() } catch {} }
+  if ($app -and -not $wasRunning) { try { $app.Quit() } catch {} }
+  if ($app) { try { [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($app) } catch {} }
+}`;
+    await runPowerShellScript(script, 90000);
+    if (!fs.existsSync(tmpPdf)) throw new Error('CorelDRAW did not produce PDF output.');
+    return fs.readFileSync(tmpPdf);
+  } finally {
+    try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
+  }
+}
+
+async function exportSvgToNativeCdrViaCom(svgData, targetPath, widthIn, heightIn) {
+  const progId = await findCorelDrawProgId();
+  if (!progId) {
+    throw new Error(COREL_MISSING_MSG);
+  }
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ppp-cdr-out-'));
+  const tmpSvg = path.join(tmpDir, 'export.svg');
+  const wIn = Math.max(0.1, Number(widthIn) || 8.27);
+  const hIn = Math.max(0.1, Number(heightIn) || 11.69);
+  try {
+    fs.writeFileSync(tmpSvg, svgData, 'utf8');
+    if (fs.existsSync(targetPath)) fs.unlinkSync(targetPath);
+    const script = `
+$ErrorActionPreference = 'Stop'
+$wasRunning = $false
+$app = $null
+$doc = $null
+try {
+  try {
+    $app = [System.Runtime.InteropServices.Marshal]::GetActiveObject(${psQuote(progId)})
+    $wasRunning = $true
+  } catch {
+    $app = New-Object -ComObject ${psQuote(progId)}
+  }
+  $app.Visible = $false
+  $doc = $app.CreateDocument()
+  $doc.Unit = 2
+  $doc.ActivePage.SetSize(${wIn}, ${hIn})
+  $null = $doc.ActiveLayer.Import(${psQuote(tmpSvg)})
+  try {
+    if ($doc.ActivePage.Shapes.Count -gt 0) {
+      $doc.ActivePage.Shapes.All().AlignToPageCenter(3)
+    }
+  } catch {}
+  $doc.SaveAs(${psQuote(targetPath)})
+} finally {
+  if ($doc) { try { $doc.Close() } catch {} }
+  if ($app -and -not $wasRunning) { try { $app.Quit() } catch {} }
+  if ($app) { try { [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($app) } catch {} }
+}`;
+    await runPowerShellScript(script, 90000);
+    if (!fs.existsSync(targetPath)) throw new Error('CorelDRAW did not save the .cdr file.');
+    return { filePath: targetPath, name: path.basename(targetPath) };
+  } finally {
+    try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch (_) {}
+  }
+}
+
+async function classifyVectorFileOrBuffer(buf, filePath = null, fileName = 'Document') {
+  const base = classifyVectorBuffer(buf, filePath, fileName);
+  const ext = path.extname(fileName || filePath || '').toLowerCase();
+  if (ext === '.cdr' && (base.error || base.kind === 'cdr-extracted')) {
+    const progId = await findCorelDrawProgId();
+    if (progId) {
+      try {
+        const pdfBuf = await importNativeCdrViaCom(progId, buf, filePath);
+        return { kind: 'pdf', filePath, name: fileName, dataBase64: pdfBuf.toString('base64') };
+      } catch (err) {
+        if (base.error) return { error: `CorelDRAW failed to convert "${fileName}": ${err.message}` };
+      }
+    }
+  }
+  return base;
+}
+
+function classifyVectorBuffer(buf, filePath = null, fileName = 'Document') {
+  if (!buf || !buf.length) return { error: 'File is empty.' };
+  const ext = path.extname(fileName || filePath || '').toLowerCase();
+  const headAscii = buf.slice(0, Math.min(1024, buf.length)).toString('ascii');
+
+  // 1. PDF stream (both .pdf and PDF-backed .cdr files like CorelDRAW hybrid PDF/CDR)
+  const pdfIdx = headAscii.indexOf('%PDF-');
+  if (pdfIdx >= 0) {
+    const pdfBuf = pdfIdx === 0 ? buf : buf.slice(pdfIdx);
+    return { kind: 'pdf', filePath, name: fileName, dataBase64: pdfBuf.toString('base64') };
+  }
+
+  // 2. Raster image magic bytes
+  if (buf.length >= 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47) {
+    return { kind: 'image', filePath, name: fileName, dataUrl: `data:image/png;base64,${buf.toString('base64')}` };
+  }
+  if (buf.length >= 3 && buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF) {
+    return { kind: 'image', filePath, name: fileName, dataUrl: `data:image/jpeg;base64,${buf.toString('base64')}` };
+  }
+  if (buf.length >= 12 && headAscii.startsWith('RIFF') && buf.slice(8, 12).toString('ascii') === 'WEBP') {
+    return { kind: 'image', filePath, name: fileName, dataUrl: `data:image/webp;base64,${buf.toString('base64')}` };
+  }
+  if (buf.length >= 6 && (headAscii.startsWith('GIF87a') || headAscii.startsWith('GIF89a'))) {
+    return { kind: 'image', filePath, name: fileName, dataUrl: `data:image/gif;base64,${buf.toString('base64')}` };
+  }
+  if (buf.length >= 2 && buf[0] === 0x42 && buf[1] === 0x4D) {
+    return { kind: 'image', filePath, name: fileName, dataUrl: `data:image/bmp;base64,${buf.toString('base64')}` };
+  }
+
+  // 3. ZIP-based CorelDRAW X4–2024+ .cdr container (PK\x03\x04)
+  if (buf.length >= 4 && buf[0] === 0x50 && buf[1] === 0x4B && buf[2] === 0x03 && buf[3] === 0x04) {
+    const entries = parseZipEntries(buf);
+    for (const ent of entries) {
+      if (ent.data.slice(0, 5).toString('ascii') === '%PDF-') {
+        return { kind: 'pdf', filePath, name: fileName, dataBase64: ent.data.toString('base64') };
+      }
+      if (/\.svg$/i.test(ent.name) || ent.data.slice(0, 512).toString('utf8').toLowerCase().includes('<svg')) {
+        return { kind: 'svg', filePath, name: fileName, content: ent.data.toString('utf8') };
+      }
+    }
+    const images = [];
+    const texts = [];
+    const mimeFor = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.bmp': 'image/bmp', '.gif': 'image/gif' };
+    // Prefer full content images/data over tiny thumbnails
+    const sorted = entries.slice().sort((a, b) => {
+      const aThumb = /thumb|preview/i.test(a.name) ? 1 : 0;
+      const bThumb = /thumb|preview/i.test(b.name) ? 1 : 0;
+      return aThumb - bThumb || b.data.length - a.data.length;
+    });
+    for (const ent of sorted) {
+      const entExt = path.extname(ent.name).toLowerCase();
+      if (mimeFor[entExt]) {
+        images.push({ name: path.basename(ent.name), dataUrl: `data:${mimeFor[entExt]};base64,${ent.data.toString('base64')}`, isPreview: /thumb|preview/i.test(ent.name) });
+      } else if (/riffdata\.cdr$/i.test(ent.name) || /\.cdr$/i.test(ent.name)) {
+        const riffRes = extractFromRiffCdr(ent.data);
+        images.push(...riffRes.images);
+        texts.push(...riffRes.texts);
+      }
+    }
+    if (images.length || texts.length) {
+      return { kind: 'cdr-extracted', filePath, name: fileName, images, texts };
+    }
+    return {
+      error: `This CorelDRAW (.cdr) archive uses proprietary binary RIFF curves without an embedded PDF, SVG, or preview image.\n\nIn CorelDRAW, save/export as PDF, SVG, or PDF-compatible CDR to open and edit every vector path here.`
+    };
+  }
+
+  // 4. Legacy binary RIFF CorelDRAW .cdr
+  if (buf.length >= 12 && headAscii.startsWith('RIFF')) {
+    const riffRes = extractFromRiffCdr(buf);
+    if (riffRes.images.length || riffRes.texts.length) {
+      return { kind: 'cdr-extracted', filePath, name: fileName, images: riffRes.images, texts: riffRes.texts };
+    }
+    return {
+      error: `This CorelDRAW (.cdr) file uses legacy binary RIFF curves without an embedded PDF, SVG, or preview bitmap.\n\nIn CorelDRAW, save/export as PDF, SVG, or PDF-compatible CDR to edit every vector path here.`
+    };
+  }
+
+  // 5. Text formats: SVG or PPP/JSON
+  const text = buf.toString('utf8');
+  const trimmed = text.trimStart();
+  if (trimmed.startsWith('<svg') || (trimmed.startsWith('<?xml') && text.toLowerCase().includes('<svg')) || (ext === '.svg' && text.toLowerCase().includes('<svg'))) {
+    return { kind: 'svg', filePath, name: fileName, content: text };
+  }
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    return { kind: 'project', filePath, name: fileName, content: text };
+  }
+
+  return { error: `Unsupported or unrecognized file format for "${fileName}".` };
+}
