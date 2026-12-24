@@ -685,3 +685,278 @@ function classifyVectorBuffer(buf, filePath = null, fileName = 'Document') {
 
   return { error: `Unsupported or unrecognized file format for "${fileName}".` };
 }
+
+ipcMain.handle('file:inspect-buffer', async (_event, { data, name, filePath }) => {
+  try {
+    return await classifyVectorFileOrBuffer(Buffer.from(data), filePath || null, name || 'Document');
+  } catch (err) {
+    return { error: err.message };
+  }
+});
+
+ipcMain.handle('dialog:open-project', async () => {
+  const res = await dialog.showOpenDialog(mainWindow, {
+    title: 'Open Project or Import Artwork',
+    filters: [
+      { name: 'All Supported Files', extensions: ['ppp', 'cdr', 'pdf', 'json', 'svg', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'] },
+      { name: 'Perfection Per Pixel, CDR & Vector Files', extensions: ['ppp', 'cdr', 'pdf', 'json', 'svg'] },
+      { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'] }
+    ],
+    properties: ['openFile']
+  });
+  if (res.canceled || !res.filePaths.length) return null;
+  const filePath = res.filePaths[0];
+  try {
+    const buf = fs.readFileSync(filePath);
+    return await classifyVectorFileOrBuffer(buf, filePath, path.basename(filePath));
+  } catch (err) {
+    return { error: err.message };
+  }
+});
+
+ipcMain.handle('dialog:import-file', async () => {
+  const res = await dialog.showOpenDialog(mainWindow, {
+    title: 'Import Artwork into Document',
+    filters: [
+      { name: 'Supported Artwork', extensions: ['cdr', 'pdf', 'svg', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'] },
+      { name: 'CorelDRAW, PDF & SVG Vector', extensions: ['cdr', 'pdf', 'svg'] },
+      { name: 'Raster Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'] }
+    ],
+    properties: ['openFile', 'multiSelections']
+  });
+  if (res.canceled || !res.filePaths.length) return null;
+  const items = [];
+  for (const filePath of res.filePaths) {
+    try {
+      const buf = fs.readFileSync(filePath);
+      items.push(await classifyVectorFileOrBuffer(buf, filePath, path.basename(filePath)));
+    } catch (err) {
+      items.push({ error: err.message, name: path.basename(filePath) });
+    }
+  }
+  return items;
+});
+
+function buildBmpBuffer(pngDataUrl) {
+  const ni = nativeImage.createFromDataURL(pngDataUrl);
+  const { width, height } = ni.getSize();
+  const bgra = ni.toBitmap();
+  const header = Buffer.alloc(54);
+  header.write('BM', 0, 'ascii');
+  header.writeUInt32LE(54 + bgra.length, 2);
+  header.writeUInt32LE(54, 10);
+  header.writeUInt32LE(40, 14);
+  header.writeInt32LE(width, 18);
+  header.writeInt32LE(-height, 22); // negative = top-down BGRA matching nativeImage.toBitmap()
+  header.writeUInt16LE(1, 26);
+  header.writeUInt16LE(32, 28);
+  header.writeUInt32LE(0, 30);
+  header.writeUInt32LE(bgra.length, 34);
+  header.writeInt32LE(2835, 38);
+  header.writeInt32LE(2835, 42);
+  return Buffer.concat([header, bgra]);
+}
+
+function buildIcoBuffer(pngDataUrl) {
+  const ni = nativeImage.createFromDataURL(pngDataUrl);
+  const sizes = [256, 128, 64, 48, 32, 16];
+  const pngs = sizes.map((sz) => ({
+    sz,
+    buf: ni.resize({ width: sz, height: sz, quality: 'best' }).toPNG()
+  }));
+  const dirHeader = Buffer.alloc(6);
+  dirHeader.writeUInt16LE(0, 0); // reserved
+  dirHeader.writeUInt16LE(1, 2); // 1 = ICO
+  dirHeader.writeUInt16LE(pngs.length, 4);
+
+  let offset = 6 + pngs.length * 16;
+  const entries = pngs.map(({ sz, buf }) => {
+    const entry = Buffer.alloc(16);
+    entry.writeUInt8(sz === 256 ? 0 : sz, 0);
+    entry.writeUInt8(sz === 256 ? 0 : sz, 1);
+    entry.writeUInt8(0, 2);
+    entry.writeUInt8(0, 3);
+    entry.writeUInt16LE(1, 4);
+    entry.writeUInt16LE(32, 6);
+    entry.writeUInt32LE(buf.length, 8);
+    entry.writeUInt32LE(offset, 12);
+    offset += buf.length;
+    return entry;
+  });
+  return Buffer.concat([dirHeader, ...entries, ...pngs.map((p) => p.buf)]);
+}
+
+async function renderSvgToPdfBuffer(svgData, widthIn, heightIn) {
+  const printWin = new BrowserWindow({
+    show: false,
+    width: Math.max(100, Math.round((widthIn || 8.27) * 96)),
+    height: Math.max(100, Math.round((heightIn || 11.69) * 96)),
+    webPreferences: { offscreen: true }
+  });
+  try {
+    const html = `<!DOCTYPE html><html><head><style>
+      @page { margin: 0; size: ${widthIn || 8.27}in ${heightIn || 11.69}in; }
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+      svg { width: 100%; height: 100%; display: block; }
+    </style></head><body>${svgData}</body></html>`;
+    await printWin.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
+    return await printWin.webContents.printToPDF({
+      printBackground: true,
+      margins: { marginType: 'none' },
+      pageSize: { width: widthIn || 8.27, height: heightIn || 11.69 }
+    });
+  } finally {
+    if (!printWin.isDestroyed()) printWin.destroy();
+  }
+}
+
+async function writeExportToPath(targetPath, format, data, widthIn, heightIn) {
+  const fmt = format.toLowerCase();
+  if (fmt === 'svg' || fmt === 'eps' || fmt === 'html') {
+    fs.writeFileSync(targetPath, data, 'utf8');
+    return { filePath: targetPath, name: path.basename(targetPath) };
+  }
+  if (fmt === 'png' || fmt === 'jpg' || fmt === 'jpeg' || fmt === 'webp') {
+    const base64 = data.replace(/^data:image\/[\w+.-]+;base64,/, '');
+    fs.writeFileSync(targetPath, Buffer.from(base64, 'base64'));
+    return { filePath: targetPath, name: path.basename(targetPath) };
+  }
+  if (fmt === 'bmp') {
+    fs.writeFileSync(targetPath, buildBmpBuffer(data));
+    return { filePath: targetPath, name: path.basename(targetPath) };
+  }
+  if (fmt === 'ico') {
+    fs.writeFileSync(targetPath, buildIcoBuffer(data));
+    return { filePath: targetPath, name: path.basename(targetPath) };
+  }
+  if (fmt === 'pdf') {
+    const outBuf = await renderSvgToPdfBuffer(data, widthIn, heightIn);
+    fs.writeFileSync(targetPath, outBuf);
+    return { filePath: targetPath, name: path.basename(targetPath) };
+  }
+  if (fmt === 'cdr') {
+    return await exportSvgToNativeCdrViaCom(data, targetPath, widthIn, heightIn);
+  }
+  throw new Error(`Unsupported export format: ${format}`);
+}
+
+ipcMain.handle('file:save-project', async (_event, { content, filePath, suggestedName }) => {
+  let targetPath = filePath;
+  if (!targetPath) {
+    const res = await dialog.showSaveDialog(mainWindow, {
+      title: 'Save / Save As',
+      defaultPath: suggestedName || 'Untitled-1.ppp',
+      filters: [
+        { name: 'Perfection Per Pixel Project (*.ppp)', extensions: ['ppp'] },
+        { name: 'Native CorelDRAW (*.cdr, requires CorelDRAW)', extensions: ['cdr'] },
+        { name: 'PNG Image (*.png)', extensions: ['png'] },
+        { name: 'JPEG Image (*.jpg; *.jpeg)', extensions: ['jpg', 'jpeg'] },
+        { name: 'WebP Image (*.webp)', extensions: ['webp'] },
+        { name: 'Scalable Vector Graphics (*.svg)', extensions: ['svg'] },
+        { name: 'Adobe PDF Document (*.pdf)', extensions: ['pdf'] },
+        { name: 'Encapsulated PostScript (*.eps)', extensions: ['eps'] },
+        { name: 'Windows Bitmap (*.bmp)', extensions: ['bmp'] },
+        { name: 'Windows Icon (*.ico)', extensions: ['ico'] },
+        { name: 'Standalone HTML Vector (*.html)', extensions: ['html'] },
+        { name: 'Vector Project JSON (*.json)', extensions: ['json'] }
+      ]
+    });
+    if (res.canceled || !res.filePath) return null;
+    targetPath = res.filePath;
+  }
+  const ext = path.extname(targetPath).toLowerCase().replace('.', '');
+  if (['png', 'jpg', 'jpeg', 'webp', 'svg', 'pdf', 'cdr', 'eps', 'bmp', 'ico', 'html'].includes(ext)) {
+    return { exportAsFormat: ext, targetPath, name: path.basename(targetPath) };
+  }
+  try {
+    fs.writeFileSync(targetPath, content, 'utf8');
+    isDocDirty = false;
+    return { filePath: targetPath, name: path.basename(targetPath) };
+  } catch (err) {
+    return { error: err.message };
+  }
+});
+
+ipcMain.handle('file:export', async (_event, { format, data, suggestedName, widthIn, heightIn, targetPathOverride }) => {
+  const fmt = (format || 'png').toLowerCase();
+  if (fmt === 'cdr' && !(await findCorelDrawProgId())) {
+    return { error: COREL_MISSING_MSG };
+  }
+  let targetPath = targetPathOverride;
+  if (!targetPath) {
+    const extMap = {
+      png: { name: 'PNG Image (*.png)', extensions: ['png'] },
+      jpg: { name: 'JPG Image (*.jpg)', extensions: ['jpg'] },
+      jpeg: { name: 'JPEG Image (*.jpeg)', extensions: ['jpeg'] },
+      webp: { name: 'WebP Image (*.webp)', extensions: ['webp'] },
+      svg: { name: 'Scalable Vector Graphics (*.svg)', extensions: ['svg'] },
+      pdf: { name: 'Adobe PDF Document (*.pdf)', extensions: ['pdf'] },
+      cdr: { name: 'Native CorelDRAW (*.cdr)', extensions: ['cdr'] },
+      eps: { name: 'Encapsulated PostScript (*.eps)', extensions: ['eps'] },
+      bmp: { name: 'Windows Bitmap (*.bmp)', extensions: ['bmp'] },
+      ico: { name: 'Windows Icon (*.ico)', extensions: ['ico'] },
+      html: { name: 'Standalone HTML Vector (*.html)', extensions: ['html'] }
+    };
+    const filter = extMap[fmt] || { name: 'All Files', extensions: ['*'] };
+    const res = await dialog.showSaveDialog(mainWindow, {
+      title: `Export as ${fmt.toUpperCase()}`,
+      defaultPath: suggestedName || `design.${fmt}`,
+      filters: [filter]
+    });
+    if (res.canceled || !res.filePath) return null;
+    targetPath = res.filePath;
+  }
+  try {
+    return await writeExportToPath(targetPath, fmt, data, widthIn, heightIn);
+  } catch (err) {
+    return { error: err.message };
+  }
+});
+
+ipcMain.handle('app:consume-pending-file', async () => {
+  rendererReady = true;
+  if (!pendingOpenFilePath) return null;
+  const target = pendingOpenFilePath;
+  pendingOpenFilePath = null;
+  try {
+    const buf = fs.readFileSync(target);
+    return await classifyVectorFileOrBuffer(buf, target, path.basename(target));
+  } catch (err) {
+    return { error: err.message };
+  }
+});
+
+ipcMain.handle('window:set-title', (_event, title) => {
+  if (mainWindow) mainWindow.setTitle(title);
+});
+
+ipcMain.handle('doc:set-dirty', (_event, dirty) => {
+  isDocDirty = !!dirty;
+});
+
+ipcMain.handle('app:force-close', () => {
+  forceClosing = true;
+  if (mainWindow) mainWindow.close();
+});
+
+ipcMain.handle('window:minimize', () => {
+  if (mainWindow) mainWindow.minimize();
+});
+
+ipcMain.handle('window:toggle-maximize', () => {
+  if (!mainWindow) return false;
+  if (mainWindow.isMaximized()) {
+    mainWindow.unmaximize();
+    return false;
+  }
+  mainWindow.maximize();
+  return true;
+});
+
+ipcMain.handle('window:close', () => {
+  if (mainWindow) mainWindow.close();
+});
+
+ipcMain.handle('window:is-maximized', () => {
+  return mainWindow ? mainWindow.isMaximized() : false;
+});
