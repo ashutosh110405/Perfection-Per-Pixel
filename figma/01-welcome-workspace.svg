@@ -1,0 +1,652 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="PPP-01-Welcome-Workspace" width="1460" height="910" viewBox="0 0 1460 910">
+  <defs>
+    <clipPath id="clip_dom_1"><rect x="10" y="10" width="1440" height="890" rx="14"/></clipPath>
+    <linearGradient id="lg_1" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#2c2e36" stop-opacity="0.78"/><stop offset="100%" stop-color="#22242b" stop-opacity="0.68"/></linearGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="card-top" x1="180" y1="36" x2="310" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D91B34"/>
+      <stop offset="100%" stop-color="#9E0B28"/>
+    </linearGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="card-mid-left" x1="110" y1="115" x2="295" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF473A"/>
+      <stop offset="55%" stop-color="#EB2231"/>
+      <stop offset="100%" stop-color="#B0102D"/>
+    </linearGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="card-bot-left" x1="55" y1="275" x2="210" y2="435" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C9183B"/>
+      <stop offset="100%" stop-color="#3E0829"/>
+    </linearGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="card-bot-right" x1="210" y1="215" x2="435" y2="445" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B91A3B"/>
+      <stop offset="52%" stop-color="#530B2D"/>
+      <stop offset="100%" stop-color="#130A22"/>
+    </linearGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="card-bot-center" x1="220" y1="330" x2="365" y2="465" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#270E32"/>
+      <stop offset="100%" stop-color="#0B071B"/>
+    </linearGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="p-stem" x1="175" y1="108" x2="225" y2="462" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF0CB"/>
+      <stop offset="28%" stop-color="#FFD49A"/>
+      <stop offset="68%" stop-color="#F77B63"/>
+      <stop offset="86%" stop-color="#D82135"/>
+      <stop offset="100%" stop-color="#9A0D25"/>
+    </linearGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="p-ribbon" x1="168" y1="425" x2="425" y2="185" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A8102A"/>
+      <stop offset="28%" stop-color="#F1333B"/>
+      <stop offset="65%" stop-color="#FF674E"/>
+      <stop offset="100%" stop-color="#FFD9A3"/>
+    </linearGradient>
+    <radialGradient xmlns="http://www.w3.org/2000/svg" id="counter-glow" cx="50%" cy="48%" r="60%">
+      <stop offset="0%" stop-color="#FF543E" stop-opacity="0.55"/>
+      <stop offset="65%" stop-color="#9D0E2B" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#520826" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="px-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFEBB7"/>
+      <stop offset="100%" stop-color="#FFB368"/>
+    </linearGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="px-coral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF9C60"/>
+      <stop offset="100%" stop-color="#EE3D38"/>
+    </linearGradient>
+    <filter xmlns="http://www.w3.org/2000/svg" id="soft-shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#140412" flood-opacity="0.38"/>
+    </filter>
+    <filter xmlns="http://www.w3.org/2000/svg" id="ribbon-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#220312" flood-opacity="0.45"/>
+    </filter>
+    <linearGradient id="lg_2" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#24262e" stop-opacity="0.72"/><stop offset="100%" stop-color="#1c1e25" stop-opacity="0.66"/></linearGradient>
+    <clipPath id="clip_dom_2"><rect x="10" y="56" width="234" height="844"/></clipPath>
+    <clipPath id="clip_dom_3"><rect x="254" y="64" width="875" height="36" rx="12"/></clipPath>
+    <clipPath id="clip_dom_4"><rect x="254" y="106" width="875" height="750" rx="12"/></clipPath>
+    <clipPath id="clip_dom_5"><rect x="277" y="129" width="851" height="726"/></clipPath>
+    <clipPath id="clip_canvas_6"><rect x="277" y="129" width="851" height="726"/></clipPath>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="card-top" x1="180" y1="36" x2="310" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D91B34"/>
+      <stop offset="100%" stop-color="#9E0B28"/>
+    </linearGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="card-mid-left" x1="110" y1="115" x2="295" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF473A"/>
+      <stop offset="55%" stop-color="#EB2231"/>
+      <stop offset="100%" stop-color="#B0102D"/>
+    </linearGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="card-bot-left" x1="55" y1="275" x2="210" y2="435" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C9183B"/>
+      <stop offset="100%" stop-color="#3E0829"/>
+    </linearGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="card-bot-right" x1="210" y1="215" x2="435" y2="445" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B91A3B"/>
+      <stop offset="52%" stop-color="#530B2D"/>
+      <stop offset="100%" stop-color="#130A22"/>
+    </linearGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="card-bot-center" x1="220" y1="330" x2="365" y2="465" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#270E32"/>
+      <stop offset="100%" stop-color="#0B071B"/>
+    </linearGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="p-stem" x1="175" y1="108" x2="225" y2="462" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF0CB"/>
+      <stop offset="28%" stop-color="#FFD49A"/>
+      <stop offset="68%" stop-color="#F77B63"/>
+      <stop offset="86%" stop-color="#D82135"/>
+      <stop offset="100%" stop-color="#9A0D25"/>
+    </linearGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="p-ribbon" x1="168" y1="425" x2="425" y2="185" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A8102A"/>
+      <stop offset="28%" stop-color="#F1333B"/>
+      <stop offset="65%" stop-color="#FF674E"/>
+      <stop offset="100%" stop-color="#FFD9A3"/>
+    </linearGradient>
+    <radialGradient xmlns="http://www.w3.org/2000/svg" id="counter-glow" cx="50%" cy="48%" r="60%">
+      <stop offset="0%" stop-color="#FF543E" stop-opacity="0.55"/>
+      <stop offset="65%" stop-color="#9D0E2B" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#520826" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="px-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFEBB7"/>
+      <stop offset="100%" stop-color="#FFB368"/>
+    </linearGradient>
+    <linearGradient xmlns="http://www.w3.org/2000/svg" id="px-coral" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF9C60"/>
+      <stop offset="100%" stop-color="#EE3D38"/>
+    </linearGradient>
+    <filter xmlns="http://www.w3.org/2000/svg" id="soft-shadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#140412" flood-opacity="0.38"/>
+    </filter>
+    <filter xmlns="http://www.w3.org/2000/svg" id="ribbon-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#220312" flood-opacity="0.45"/>
+    </filter>
+    <clipPath id="clip_dom_7"><rect x="254" y="862" width="875" height="30" rx="12"/></clipPath>
+    <linearGradient id="lg_3" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#24262e" stop-opacity="0.74"/><stop offset="100%" stop-color="#1c1e25" stop-opacity="0.68"/></linearGradient>
+  </defs>
+  <rect width="1460" height="910" fill="#0f141c"/>
+<rect x="10" y="10" width="1440" height="890" rx="14" fill="#16171b"/>
+<g clip-path="url(#clip_dom_1)">
+<rect x="10" y="10" width="1440" height="46" fill="url(#lg_1)"/>
+<line x1="10" y1="56" x2="1450" y2="56" stroke="#ffffff" stroke-width="1" stroke-opacity="0.15"/>
+<g transform="translate(25 25) scale(0.5833 0.625) translate(0 0)"><rect xmlns="http://www.w3.org/2000/svg" x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/><line xmlns="http://www.w3.org/2000/svg" x1="9" y1="4" x2="9" y2="20" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></g>
+<line x1="81" y1="20.50" x2="81" y2="44.50" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<g transform="translate(56 23.50) scale(0.0352 0.0352) translate(0 0)"><g xmlns="http://www.w3.org/2000/svg" stroke="#F14E3A" stroke-linecap="round">
+    <!-- Pen/Node Target Icon -->
+    <circle cx="96" cy="112" r="10.5" stroke-width="4" fill="none"/>
+    <polygon points="96,104 102,112 96,119 90,112" fill="#F14E3A"/>
+    <circle cx="96" cy="112" r="17" stroke-width="2" stroke-dasharray="2.5 4.5" opacity="0.75"/>
+    <!-- Sparkle Star -->
+    <path d="M74 162 L77 170 L85 170 L79 175 L81 183 L74 178 L67 183 L69 175 L63 170 L71 170 Z" fill="#F24B39" stroke="none"/>
+    <!-- Connector Traces -->
+    <line x1="48" y1="205" x2="112" y2="205" stroke-width="2.2" stroke-dasharray="4 4"/>
+    <circle cx="48" cy="205" r="4" fill="#F66E50" stroke="none"/>
+    <line x1="38" y1="224" x2="112" y2="224" stroke-width="2.2" stroke-dasharray="4 4"/>
+    <circle cx="38" cy="224" r="4.5" fill="#F66E50" stroke="none"/>
+    <line x1="58" y1="243" x2="112" y2="243" stroke-width="2.2" stroke-dasharray="4 4"/>
+    <circle cx="58" cy="243" r="4" fill="#F66E50" stroke="none"/>
+    <circle cx="90" cy="260" r="4" fill="#F24B39" stroke="none"/>
+  </g><g xmlns="http://www.w3.org/2000/svg" filter="url(#soft-shadow)">
+    <!-- Top Crimson Tile -->
+    <rect x="164" y="42" width="184" height="175" rx="44" fill="url(#card-top)"/>
+
+    <!-- Mid-Left Bright Coral Tile -->
+    <rect x="112" y="114" width="210" height="236" rx="46" fill="url(#card-mid-left)"/>
+
+    <!-- Bottom-Left Analytics/UI Tile -->
+    <rect x="64" y="274" width="160" height="156" rx="34" fill="url(#card-bot-left)"/>
+    <!-- Subtle Pie Chart & UI Circles Inside Bottom-Left Tile -->
+    <g opacity="0.48">
+      <circle cx="97" cy="316" r="14" fill="#FF7362"/>
+      <circle cx="122" cy="364" r="24" fill="#D4304C"/>
+      <path d="M122 364 L122 340 A24 24 0 0 1 146 364 Z" fill="#FF9278"/>
+      <line x1="98" y1="364" x2="146" y2="364" stroke="#470726" stroke-width="3"/>
+      <line x1="122" y1="340" x2="122" y2="388" stroke="#470726" stroke-width="3"/>
+    </g>
+
+    <!-- Bottom-Right Deep Plum Glass Tile -->
+    <rect x="200" y="198" width="242" height="218" rx="44" fill="url(#card-bot-right)"/>
+    <rect x="201" y="199" width="240" height="216" rx="43" stroke="#FFCBAA" stroke-opacity="0.22" stroke-width="2"/>
+
+    <!-- Bottom-Center Obsidian Anchoring Tile -->
+    <rect x="220" y="328" width="142" height="136" rx="30" fill="url(#card-bot-center)"/>
+  </g><g xmlns="http://www.w3.org/2000/svg">
+    <path d="M236 168 L352 168 Q372 168 372 214 L372 268 Q372 308 320 308 L236 308 Z" fill="url(#counter-glow)"/>
+    <!-- Subtle Brick Grid -->
+    <g stroke="#FF9C84" stroke-opacity="0.22" stroke-width="1.6">
+      <line x1="238" y1="216" x2="368" y2="216"/>
+      <line x1="238" y1="236" x2="368" y2="236"/>
+      <line x1="238" y1="256" x2="368" y2="256"/>
+      <line x1="238" y1="276" x2="368" y2="276"/>
+      <line x1="262" y1="216" x2="262" y2="236"/>
+      <line x1="342" y1="216" x2="342" y2="236"/>
+      <line x1="250" y1="236" x2="250" y2="256"/>
+      <line x1="354" y1="236" x2="354" y2="256"/>
+      <line x1="264" y1="256" x2="264" y2="276"/>
+      <line x1="340" y1="256" x2="340" y2="276"/>
+    </g>
+    <!-- Glowing Phone / UI Mockup Inside Counter -->
+    <rect x="275" y="196" width="58" height="94" rx="11" fill="#49071F" fill-opacity="0.72" stroke="#FFB88A" stroke-width="3.2"/>
+    <line x1="295" y1="204" x2="313" y2="204" stroke="#FFB88A" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="284" y="213" width="40" height="15" rx="3.5" fill="none" stroke="#FF9C76" stroke-width="2.2"/>
+    <circle cx="292" cy="220.5" r="2.2" fill="#FFCB9A"/>
+    <circle cx="300" cy="220.5" r="2.2" fill="#FFCB9A"/>
+    <circle cx="308" cy="220.5" r="2.2" fill="#FFCB9A"/>
+    <rect x="284" y="233" width="40" height="34" rx="4" fill="#FFAD84" fill-opacity="0.88"/>
+    <rect x="284" y="272" width="40" height="10" rx="3" fill="#FF6E57" fill-opacity="0.9"/>
+  </g><g xmlns="http://www.w3.org/2000/svg" filter="url(#ribbon-shadow)">
+    <!-- Vertical Stem & Upper Rounded Shoulder -->
+    <path d="M180 462              L180 184              C180 132 208 112 260 112              L314 112              L314 166              L262 166              C242 166 236 174 236 196              L236 462              Z" fill="url(#p-stem)"/>
+
+    <!-- Folded Sweeping Ribbon Arch of the P Bowl -->
+    <path d="M180 430              C180 356 236 312 310 304              C352 299 374 276 374 238              L374 202              L424 202              L424 242              C424 316 378 360 302 366              C252 370 218 394 180 430              Z" fill="url(#p-ribbon)"/>
+  </g><g xmlns="http://www.w3.org/2000/svg">
+    <!-- Inner Grid Transition Squares -->
+    <rect x="319" y="109" width="26" height="26" rx="3" fill="url(#px-gold)"/>
+    <rect x="348" y="88" width="14" height="14" rx="2" fill="#FFCC89"/>
+    <rect x="319" y="142" width="24" height="24" rx="3" fill="url(#px-gold)"/>
+    <rect x="353" y="113" width="28" height="28" rx="3.5" fill="url(#px-gold)"/>
+    <rect x="349" y="152" width="25" height="25" rx="3" fill="#FFA463"/>
+    <rect x="380" y="138" width="27" height="27" rx="3.5" fill="#FFCE8A"/>
+    <rect x="382" y="176" width="27" height="27" rx="3.5" fill="url(#px-coral)"/>
+
+    <!-- Floating Trailing Pixel Blocks Top-Right -->
+    <rect x="396" y="75" width="18" height="18" rx="2.5" fill="#FF734D"/>
+    <rect x="415" y="70" width="14" height="14" rx="2" fill="#FF5D46"/>
+    <rect x="416" y="120" width="15" height="15" rx="2" fill="#FF5D46"/>
+    <rect x="434" y="54" width="20" height="20" rx="2.5" fill="#FFA663"/>
+    <rect x="453" y="90" width="24" height="24" rx="3" fill="#FF8953"/>
+    <rect x="439" y="137" width="14" height="14" rx="2" fill="#FFA663"/>
+  </g></g>
+<text x="95" y="35.54" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">File</text>
+<text x="130.69" y="35.54" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Edit</text>
+<text x="168.61" y="35.54" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">View</text>
+<text x="211.91" y="35.54" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Layout</text>
+<text x="265.56" y="35.54" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Object</text>
+<text x="318.36" y="35.54" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Effects</text>
+<text x="371.38" y="35.54" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Text</text>
+<text x="410.56" y="35.54" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Window</text>
+<text x="472.77" y="35.54" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Help</text>
+<rect x="512.34" y="18" width="148.84" height="29" rx="14.50" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<rect x="515.34" y="21" width="68.33" height="23" rx="11.50" fill="#ffffff" fill-opacity="0.09"/>
+<text x="525.34" y="35.12" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#ffffff" fill-opacity="0.92">Enhanced</text>
+<text x="595.67" y="35.12" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Wireframe</text>
+<g transform="translate(752.31 25.50) scale(0.5833 0.5833) translate(0 0)"><path xmlns="http://www.w3.org/2000/svg" d="M3 7v6h6" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><path xmlns="http://www.w3.org/2000/svg" d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(786.31 25.50) scale(0.5833 0.5833) translate(0 0)"><path xmlns="http://www.w3.org/2000/svg" d="M21 7v6h-6" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><path xmlns="http://www.w3.org/2000/svg" d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<rect x="814.31" y="24.50" width="1" height="16" fill="#ffffff" fill-opacity="0.08"/>
+<g transform="translate(829.31 25.50) scale(0.5833 0.5833) translate(0 0)"><path xmlns="http://www.w3.org/2000/svg" d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><polyline xmlns="http://www.w3.org/2000/svg" points="17 21 17 13 7 13 7 21" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><polyline xmlns="http://www.w3.org/2000/svg" points="7 3 7 8 15 8" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(863.31 25.50) scale(0.5833 0.5833) translate(0 0)"><path xmlns="http://www.w3.org/2000/svg" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><polyline xmlns="http://www.w3.org/2000/svg" points="7 10 12 15 17 10" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><line xmlns="http://www.w3.org/2000/svg" x1="12" y1="15" x2="12" y2="3" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(897.31 25.50) scale(0.5833 0.5833) translate(0 0)"><path xmlns="http://www.w3.org/2000/svg" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><polyline xmlns="http://www.w3.org/2000/svg" points="17 8 12 3 7 8" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><line xmlns="http://www.w3.org/2000/svg" x1="12" y1="3" x2="12" y2="15" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<rect x="925.31" y="24.50" width="1" height="16" fill="#ffffff" fill-opacity="0.08"/>
+<text x="940.31" y="35.12" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#ffffff" fill-opacity="0.92">View ▾</text>
+<rect x="987.63" y="19.50" width="55" height="26" rx="8" fill="#0a84ff" fill-opacity="0.22" stroke="#0a84ff" stroke-width="1" stroke-opacity="0.45"/>
+<text x="996.63" y="35.12" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#409cff">Snap ▾</text>
+<text x="1053.63" y="35.12" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#ffffff" fill-opacity="0.92">Fit</text>
+<g transform="translate(1086 25.50) scale(0.5833 0.5833) translate(0 0)"><circle xmlns="http://www.w3.org/2000/svg" cx="12" cy="12" r="4" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><path xmlns="http://www.w3.org/2000/svg" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" fill="none" stroke="#ffffff" stroke-opacity="0.92" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(1124 26) scale(0.5417 0.5417) translate(0 0)"><circle xmlns="http://www.w3.org/2000/svg" cx="11" cy="11" r="7" fill="none" stroke="#ebebf5" stroke-opacity="0.42" stroke-width="2"/><path xmlns="http://www.w3.org/2000/svg" d="M21 21l-4.35-4.35" fill="none" stroke="#ebebf5" stroke-opacity="0.42" stroke-width="2"/></g>
+<rect x="1115" y="18.50" width="210" height="28" rx="14" fill="#000000" fill-opacity="0.26" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="1143" y="36.52" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.50" font-weight="400" fill="#ffffff">Search tools &amp; actions…</text>
+<rect x="1289.23" y="23.50" width="28.77" height="18" rx="5" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="1295.23" y="34.70" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#ebebf5" fill-opacity="0.42">⌘K</text>
+<line x1="1335" y1="18.50" x2="1335" y2="46.50" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<g transform="translate(1352 26.50) scale(1 1) translate(0 0)"><line xmlns="http://www.w3.org/2000/svg" x1="2" y1="6" x2="10" y2="6" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(1386 26.50) scale(1 1) translate(0 0)"><rect xmlns="http://www.w3.org/2000/svg" x="2.2" y="2.2" width="7.6" height="7.6" rx="1" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(1420 26.50) scale(1 1) translate(0 0)"><path xmlns="http://www.w3.org/2000/svg" d="M2.5 2.5l7 7M9.5 2.5l-7 7" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g>
+<rect x="10" y="56" width="234" height="844" fill="url(#lg_2)"/>
+<line x1="244" y1="56" x2="244" y2="900" stroke="#ffffff" stroke-width="1" stroke-opacity="0.15"/>
+<g clip-path="url(#clip_dom_2)">
+<text x="28" y="77.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#ebebf5" fill-opacity="0.42">Selection &amp; Edit</text>
+<rect x="18" y="88" width="217" height="34" rx="8" fill="#0a84ff"/>
+<g transform="translate(29 97.50) scale(0.625 0.625) translate(0 0)"><path xmlns="http://www.w3.org/2000/svg" d="M5 3l14 9-6 1.5L10 19z" fill="none" stroke="#ffffff" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="52" y="108.04" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#ffffff">Move / Pick</text>
+<g opacity="0.60">
+<text x="189.58" y="107.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="600" fill="#ffffff">V</text>
+</g>
+<rect x="204" y="95" width="20" height="20" rx="6" fill="#ffffff" fill-opacity="0.08"/>
+<text x="209.72" y="107.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="600" fill="#ffffff">▾</text>
+<g transform="translate(29 133.50) scale(0.625 0.625) translate(0 0)"><path xmlns="http://www.w3.org/2000/svg" d="M5 17C5 9 11 5 19 5" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><rect xmlns="http://www.w3.org/2000/svg" x="3" y="15" width="4" height="4" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><rect xmlns="http://www.w3.org/2000/svg" x="17" y="3" width="4" height="4" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><circle xmlns="http://www.w3.org/2000/svg" cx="11" cy="7" r="2" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="52" y="144.04" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Shape</text>
+<g opacity="0.60">
+<text x="181.39" y="143.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">F10</text>
+</g>
+<rect x="204" y="131" width="20" height="20" rx="6" fill="#ffffff" fill-opacity="0.08"/>
+<text x="209.81" y="143.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">▾</text>
+<g transform="translate(29 169.50) scale(0.625 0.625) translate(0 0)"><path xmlns="http://www.w3.org/2000/svg" d="M6 2v14h14M2 6h14v14" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="52" y="180.04" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Crop</text>
+<rect x="204" y="167" width="20" height="20" rx="6" fill="#ffffff" fill-opacity="0.08"/>
+<text x="209.81" y="179.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">▾</text>
+<g transform="translate(29 205.50) scale(0.625 0.625) translate(0 0)"><circle xmlns="http://www.w3.org/2000/svg" cx="11" cy="11" r="7" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><path xmlns="http://www.w3.org/2000/svg" d="M21 21l-4.35-4.35M11 8v6M8 11h6" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="52" y="216.04" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Zoom</text>
+<g opacity="0.60">
+<text x="190.13" y="215.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Z</text>
+</g>
+<rect x="204" y="203" width="20" height="20" rx="6" fill="#ffffff" fill-opacity="0.08"/>
+<text x="209.81" y="215.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">▾</text>
+<text x="28" y="253.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#ebebf5" fill-opacity="0.42">Draw &amp; Curves</text>
+<g transform="translate(29 273.50) scale(0.625 0.625) translate(0 0)"><path xmlns="http://www.w3.org/2000/svg" d="M3 17c3-6 6 2 9-4s5-5 9-6" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="52" y="284.04" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Freehand</text>
+<g opacity="0.60">
+<text x="185.42" y="283.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">F5</text>
+</g>
+<rect x="204" y="271" width="20" height="20" rx="6" fill="#ffffff" fill-opacity="0.08"/>
+<text x="209.81" y="283.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">▾</text>
+<text x="28" y="321.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#ebebf5" fill-opacity="0.42">Shapes &amp; Type</text>
+<g transform="translate(29 341.50) scale(0.625 0.625) translate(0 0)"><rect xmlns="http://www.w3.org/2000/svg" x="4" y="6" width="16" height="12" rx="1" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="52" y="352.04" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Rectangle</text>
+<g opacity="0.60">
+<text x="185.39" y="351.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">F6</text>
+</g>
+<rect x="204" y="339" width="20" height="20" rx="6" fill="#ffffff" fill-opacity="0.08"/>
+<text x="209.81" y="351.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">▾</text>
+<g transform="translate(29 377.50) scale(0.625 0.625) translate(0 0)"><ellipse xmlns="http://www.w3.org/2000/svg" cx="12" cy="12" rx="9" ry="6" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="52" y="388.04" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Ellipse</text>
+<g opacity="0.60">
+<text x="185.61" y="387.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">F7</text>
+</g>
+<rect x="204" y="375" width="20" height="20" rx="6" fill="#ffffff" fill-opacity="0.08"/>
+<text x="209.81" y="387.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">▾</text>
+<g transform="translate(29 413.50) scale(0.625 0.625) translate(0 0)"><polygon xmlns="http://www.w3.org/2000/svg" points="12,3 21,9.5 17.5,20 6.5,20 3,9.5" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="52" y="424.04" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Polygon</text>
+<g opacity="0.60">
+<text x="190.22" y="423.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Y</text>
+</g>
+<rect x="204" y="411" width="20" height="20" rx="6" fill="#ffffff" fill-opacity="0.08"/>
+<text x="209.81" y="423.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">▾</text>
+<g transform="translate(29 447.50) scale(0.625 0.625) translate(0 0)"><path xmlns="http://www.w3.org/2000/svg" d="M5 6V4h14v2M12 4v16M9 20h6" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="52" y="458.04" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Text</text>
+<g opacity="0.60">
+<text x="213.42" y="457.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">F8</text>
+</g>
+<g transform="translate(29 479.50) scale(0.625 0.625) translate(0 0)"><line xmlns="http://www.w3.org/2000/svg" x1="4" y1="12" x2="20" y2="12" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><line xmlns="http://www.w3.org/2000/svg" x1="4" y1="6" x2="4" y2="18" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><line xmlns="http://www.w3.org/2000/svg" x1="20" y1="6" x2="20" y2="18" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><text xmlns="http://www.w3.org/2000/svg" x="9" y="9" font-size="6" fill="#ebebf5" stroke="none" fill-opacity="0.64" stroke-linecap="round" stroke-linejoin="round">mm</text></g>
+<text x="52" y="490.04" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Parallel Dimension</text>
+<text x="28" y="525.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#ebebf5" fill-opacity="0.42">Fills &amp; Effects</text>
+<g transform="translate(29 545.50) scale(0.625 0.625) translate(0 0)"><rect xmlns="http://www.w3.org/2000/svg" x="4" y="4" width="16" height="16" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><line xmlns="http://www.w3.org/2000/svg" x1="5" y1="19" x2="19" y2="5" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><circle xmlns="http://www.w3.org/2000/svg" cx="5" cy="19" r="2" fill="#ebebf5" fill-opacity="0.64" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><circle xmlns="http://www.w3.org/2000/svg" cx="19" cy="5" r="2" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="52" y="556.04" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Interactive Fill</text>
+<g opacity="0.60">
+<text x="189.02" y="555.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">G</text>
+</g>
+<rect x="204" y="543" width="20" height="20" rx="6" fill="#ffffff" fill-opacity="0.08"/>
+<text x="209.81" y="555.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">▾</text>
+<g transform="translate(29 579.50) scale(0.625 0.625) translate(0 0)"><path xmlns="http://www.w3.org/2000/svg" d="M19 3l2 2-5 5-2-2zM14 8l-9 9v3h3l9-9" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="52" y="590.04" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Color Eyedropper</text>
+<g transform="translate(29 613.50) scale(0.625 0.625) translate(0 0)"><rect xmlns="http://www.w3.org/2000/svg" x="7" y="7" width="12" height="12" opacity="0.35" fill="#ebebf5" fill-opacity="0.64" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><rect xmlns="http://www.w3.org/2000/svg" x="4" y="4" width="12" height="12" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="52" y="624.04" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Drop Shadow</text>
+<rect x="204" y="611" width="20" height="20" rx="6" fill="#ffffff" fill-opacity="0.08"/>
+<text x="209.81" y="623.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">▾</text>
+<g transform="translate(29 647.50) scale(0.625 0.625) translate(0 0)"><path xmlns="http://www.w3.org/2000/svg" d="M12 3l7 10-4 8H9L5 13z" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/><circle xmlns="http://www.w3.org/2000/svg" cx="12" cy="13" r="1.5" fill="none" stroke="#ebebf5" stroke-opacity="0.64" stroke-width="1.80" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="52" y="658.04" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Outline Pen Dialog</text>
+<g opacity="0.60">
+<text x="209.39" y="657.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="500" fill="#ebebf5" fill-opacity="0.64">F12</text>
+</g>
+<rect x="10" y="830" width="233" height="70" fill="#000000" fill-opacity="0.08"/>
+<line x1="10" y1="830" x2="243" y2="830" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="24" y="851.20" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#ebebf5" fill-opacity="0.42">PAGES</text>
+<rect x="209" y="839" width="20" height="20" rx="10" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-width="1" stroke-opacity="0.15"/>
+<text x="215.11" y="853.77" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13.33" font-weight="700" fill="#ffffff" fill-opacity="0.92">+</text>
+<rect x="18" y="865" width="217" height="27" rx="8" fill="#0a84ff" fill-opacity="0.22" stroke="#0a84ff" stroke-width="1" stroke-opacity="0.35"/>
+<text x="29" y="881.58" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.50" font-weight="600" fill="#ffffff" fill-opacity="0.92">Page 1</text>
+</g>
+<rect x="244" y="56" width="895" height="844" fill="#18191e" fill-opacity="0.72"/>
+<rect x="254" y="64" width="875" height="36" rx="12" fill="#262830" fill-opacity="0.74" stroke="#ffffff" stroke-width="1" stroke-opacity="0.15"/>
+<g clip-path="url(#clip_dom_3)">
+<text x="268" y="84.62" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">Page:</text>
+<rect x="299" y="70" width="107" height="24" rx="8" fill="#000000" fill-opacity="0.26" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="307" y="85.85" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ffffff">Custom</text>
+<text x="416" y="84.62" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">W:</text>
+<rect x="433.67" y="70" width="60" height="24" rx="8" fill="#000000" fill-opacity="0.26" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="441.67" y="85.85" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ffffff">210</text>
+<text x="503.67" y="84.62" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">H:</text>
+<rect x="518.88" y="70" width="60" height="24" rx="8" fill="#000000" fill-opacity="0.26" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="526.88" y="85.85" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ffffff">297</text>
+<text x="594.88" y="84.62" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#ffffff" fill-opacity="0.92">⇄ Orient</text>
+<rect x="654.63" y="74" width="1" height="16" fill="#ffffff" fill-opacity="0.08"/>
+<text x="665.63" y="84.62" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">Units:</text>
+<rect x="697.86" y="70" width="59" height="24" rx="8" fill="#000000" fill-opacity="0.26" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="705.86" y="85.85" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ffffff">mm</text>
+</g>
+<rect x="254" y="106" width="875" height="750" rx="12" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<g clip-path="url(#clip_dom_4)">
+<rect x="255" y="107" width="22" height="22" fill="#1c1e24" fill-opacity="0.65"/>
+<line x1="277" y1="107" x2="277" y2="129" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<line x1="255" y1="129" x2="277" y2="129" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="257.25" y="119.78" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9" font-weight="700" fill="#ebebf5" fill-opacity="0.64">mm</text>
+<g id="ruler-h">
+<rect x="277" y="107" width="851" height="22" fill="#1b212c"/>
+<line x1="301.29" y1="122" x2="301.29" y2="129" stroke="#526077" stroke-width="1"/>
+<text x="303.29" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">-75</text>
+<line x1="357.01" y1="122" x2="357.01" y2="129" stroke="#526077" stroke-width="1"/>
+<text x="359.01" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">-50</text>
+<line x1="412.74" y1="122" x2="412.74" y2="129" stroke="#526077" stroke-width="1"/>
+<text x="414.74" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">-25</text>
+<line x1="468.46" y1="122" x2="468.46" y2="129" stroke="#526077" stroke-width="1"/>
+<text x="470.46" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">0</text>
+<line x1="524.18" y1="122" x2="524.18" y2="129" stroke="#526077" stroke-width="1"/>
+<text x="526.18" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">25</text>
+<line x1="579.91" y1="122" x2="579.91" y2="129" stroke="#526077" stroke-width="1"/>
+<text x="581.91" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">50</text>
+<line x1="635.63" y1="122" x2="635.63" y2="129" stroke="#526077" stroke-width="1"/>
+<text x="637.63" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">75</text>
+<line x1="691.36" y1="122" x2="691.36" y2="129" stroke="#526077" stroke-width="1"/>
+<text x="693.36" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">100</text>
+<line x1="747.08" y1="122" x2="747.08" y2="129" stroke="#526077" stroke-width="1"/>
+<text x="749.08" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">125</text>
+<line x1="802.80" y1="122" x2="802.80" y2="129" stroke="#526077" stroke-width="1"/>
+<text x="804.80" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">150</text>
+<line x1="858.53" y1="122" x2="858.53" y2="129" stroke="#526077" stroke-width="1"/>
+<text x="860.53" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">175</text>
+<line x1="914.25" y1="122" x2="914.25" y2="129" stroke="#526077" stroke-width="1"/>
+<text x="916.25" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">200</text>
+<line x1="969.97" y1="122" x2="969.97" y2="129" stroke="#526077" stroke-width="1"/>
+<text x="971.97" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">225</text>
+<line x1="1025.70" y1="122" x2="1025.70" y2="129" stroke="#526077" stroke-width="1"/>
+<text x="1027.70" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">250</text>
+<line x1="1081.42" y1="122" x2="1081.42" y2="129" stroke="#526077" stroke-width="1"/>
+<text x="1083.42" y="117" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">275</text>
+<line x1="277" y1="129" x2="1128" y2="129" stroke="#2c3545" stroke-width="1"/>
+</g>
+<g id="ruler-v">
+<rect x="255" y="129" width="22" height="726" fill="#1b212c"/>
+<line x1="270" y1="161" x2="277" y2="161" stroke="#526077" stroke-width="1"/>
+<text x="257" y="170" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">0</text>
+<line x1="270" y1="216.72" x2="277" y2="216.72" stroke="#526077" stroke-width="1"/>
+<text x="257" y="225.72" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">25</text>
+<line x1="270" y1="272.45" x2="277" y2="272.45" stroke="#526077" stroke-width="1"/>
+<text x="257" y="281.45" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">50</text>
+<line x1="270" y1="328.17" x2="277" y2="328.17" stroke="#526077" stroke-width="1"/>
+<text x="257" y="337.17" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">75</text>
+<line x1="270" y1="383.90" x2="277" y2="383.90" stroke="#526077" stroke-width="1"/>
+<text x="257" y="392.90" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">100</text>
+<line x1="270" y1="439.62" x2="277" y2="439.62" stroke="#526077" stroke-width="1"/>
+<text x="257" y="448.62" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">125</text>
+<line x1="270" y1="495.34" x2="277" y2="495.34" stroke="#526077" stroke-width="1"/>
+<text x="257" y="504.34" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">150</text>
+<line x1="270" y1="551.07" x2="277" y2="551.07" stroke="#526077" stroke-width="1"/>
+<text x="257" y="560.07" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">175</text>
+<line x1="270" y1="606.79" x2="277" y2="606.79" stroke="#526077" stroke-width="1"/>
+<text x="257" y="615.79" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">200</text>
+<line x1="270" y1="662.52" x2="277" y2="662.52" stroke="#526077" stroke-width="1"/>
+<text x="257" y="671.52" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">225</text>
+<line x1="270" y1="718.24" x2="277" y2="718.24" stroke="#526077" stroke-width="1"/>
+<text x="257" y="727.24" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">250</text>
+<line x1="270" y1="773.96" x2="277" y2="773.96" stroke="#526077" stroke-width="1"/>
+<text x="257" y="782.96" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">275</text>
+<line x1="270" y1="829.69" x2="277" y2="829.69" stroke="#526077" stroke-width="1"/>
+<text x="257" y="838.69" font-family="Segoe UI, Arial, sans-serif" font-size="9" fill="#8b9ab0">300</text>
+<line x1="277" y1="129" x2="277" y2="855" stroke="#2c3545" stroke-width="1"/>
+</g>
+<g clip-path="url(#clip_dom_5)">
+<g id="Canvas-Viewport" clip-path="url(#clip_canvas_6)">
+<rect x="277" y="129" width="851" height="726" fill="#141922"/>
+<rect x="472.46" y="167" width="468.08" height="662" fill="#000000" fill-opacity="0.42"/>
+<rect id="Page-Artboard" x="468.46" y="161" width="468.08" height="662" fill="#ffffff"/>
+<path d="M490.75 161V823M513.04 161V823M535.33 161V823M557.62 161V823M579.91 161V823M602.20 161V823M624.49 161V823M646.77 161V823M669.06 161V823M691.35 161V823M713.64 161V823M735.93 161V823M758.22 161V823M780.51 161V823M802.80 161V823M825.09 161V823M847.38 161V823M869.67 161V823M891.96 161V823M914.25 161V823M936.54 161V823M468.46 183.29H936.54M468.46 205.58H936.54M468.46 227.87H936.54M468.46 250.16H936.54M468.46 272.45H936.54M468.46 294.74H936.54M468.46 317.03H936.54M468.46 339.32H936.54M468.46 361.60H936.54M468.46 383.89H936.54M468.46 406.18H936.54M468.46 428.47H936.54M468.46 450.76H936.54M468.46 473.05H936.54M468.46 495.34H936.54M468.46 517.63H936.54M468.46 539.92H936.54M468.46 562.21H936.54M468.46 584.50H936.54M468.46 606.79H936.54M468.46 629.08H936.54M468.46 651.37H936.54M468.46 673.66H936.54M468.46 695.95H936.54M468.46 718.23H936.54M468.46 740.52H936.54M468.46 762.81H936.54M468.46 785.10H936.54M468.46 807.39H936.54" stroke="#e8edf5" stroke-width="0.75" fill="none"/>
+</g>
+<rect x="295" y="606" width="348" height="231" rx="16" fill="#22242c" fill-opacity="0.84" stroke="#ffffff" stroke-width="1" stroke-opacity="0.15"/>
+<g transform="translate(312 621) scale(0.0664 0.0664) translate(0 0)"><g xmlns="http://www.w3.org/2000/svg" stroke="#F14E3A" stroke-linecap="round">
+    <!-- Pen/Node Target Icon -->
+    <circle cx="96" cy="112" r="10.5" stroke-width="4" fill="none"/>
+    <polygon points="96,104 102,112 96,119 90,112" fill="#F14E3A"/>
+    <circle cx="96" cy="112" r="17" stroke-width="2" stroke-dasharray="2.5 4.5" opacity="0.75"/>
+    <!-- Sparkle Star -->
+    <path d="M74 162 L77 170 L85 170 L79 175 L81 183 L74 178 L67 183 L69 175 L63 170 L71 170 Z" fill="#F24B39" stroke="none"/>
+    <!-- Connector Traces -->
+    <line x1="48" y1="205" x2="112" y2="205" stroke-width="2.2" stroke-dasharray="4 4"/>
+    <circle cx="48" cy="205" r="4" fill="#F66E50" stroke="none"/>
+    <line x1="38" y1="224" x2="112" y2="224" stroke-width="2.2" stroke-dasharray="4 4"/>
+    <circle cx="38" cy="224" r="4.5" fill="#F66E50" stroke="none"/>
+    <line x1="58" y1="243" x2="112" y2="243" stroke-width="2.2" stroke-dasharray="4 4"/>
+    <circle cx="58" cy="243" r="4" fill="#F66E50" stroke="none"/>
+    <circle cx="90" cy="260" r="4" fill="#F24B39" stroke="none"/>
+  </g><g xmlns="http://www.w3.org/2000/svg" filter="url(#soft-shadow)">
+    <!-- Top Crimson Tile -->
+    <rect x="164" y="42" width="184" height="175" rx="44" fill="url(#card-top)"/>
+
+    <!-- Mid-Left Bright Coral Tile -->
+    <rect x="112" y="114" width="210" height="236" rx="46" fill="url(#card-mid-left)"/>
+
+    <!-- Bottom-Left Analytics/UI Tile -->
+    <rect x="64" y="274" width="160" height="156" rx="34" fill="url(#card-bot-left)"/>
+    <!-- Subtle Pie Chart & UI Circles Inside Bottom-Left Tile -->
+    <g opacity="0.48">
+      <circle cx="97" cy="316" r="14" fill="#FF7362"/>
+      <circle cx="122" cy="364" r="24" fill="#D4304C"/>
+      <path d="M122 364 L122 340 A24 24 0 0 1 146 364 Z" fill="#FF9278"/>
+      <line x1="98" y1="364" x2="146" y2="364" stroke="#470726" stroke-width="3"/>
+      <line x1="122" y1="340" x2="122" y2="388" stroke="#470726" stroke-width="3"/>
+    </g>
+
+    <!-- Bottom-Right Deep Plum Glass Tile -->
+    <rect x="200" y="198" width="242" height="218" rx="44" fill="url(#card-bot-right)"/>
+    <rect x="201" y="199" width="240" height="216" rx="43" stroke="#FFCBAA" stroke-opacity="0.22" stroke-width="2"/>
+
+    <!-- Bottom-Center Obsidian Anchoring Tile -->
+    <rect x="220" y="328" width="142" height="136" rx="30" fill="url(#card-bot-center)"/>
+  </g><g xmlns="http://www.w3.org/2000/svg">
+    <path d="M236 168 L352 168 Q372 168 372 214 L372 268 Q372 308 320 308 L236 308 Z" fill="url(#counter-glow)"/>
+    <!-- Subtle Brick Grid -->
+    <g stroke="#FF9C84" stroke-opacity="0.22" stroke-width="1.6">
+      <line x1="238" y1="216" x2="368" y2="216"/>
+      <line x1="238" y1="236" x2="368" y2="236"/>
+      <line x1="238" y1="256" x2="368" y2="256"/>
+      <line x1="238" y1="276" x2="368" y2="276"/>
+      <line x1="262" y1="216" x2="262" y2="236"/>
+      <line x1="342" y1="216" x2="342" y2="236"/>
+      <line x1="250" y1="236" x2="250" y2="256"/>
+      <line x1="354" y1="236" x2="354" y2="256"/>
+      <line x1="264" y1="256" x2="264" y2="276"/>
+      <line x1="340" y1="256" x2="340" y2="276"/>
+    </g>
+    <!-- Glowing Phone / UI Mockup Inside Counter -->
+    <rect x="275" y="196" width="58" height="94" rx="11" fill="#49071F" fill-opacity="0.72" stroke="#FFB88A" stroke-width="3.2"/>
+    <line x1="295" y1="204" x2="313" y2="204" stroke="#FFB88A" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="284" y="213" width="40" height="15" rx="3.5" fill="none" stroke="#FF9C76" stroke-width="2.2"/>
+    <circle cx="292" cy="220.5" r="2.2" fill="#FFCB9A"/>
+    <circle cx="300" cy="220.5" r="2.2" fill="#FFCB9A"/>
+    <circle cx="308" cy="220.5" r="2.2" fill="#FFCB9A"/>
+    <rect x="284" y="233" width="40" height="34" rx="4" fill="#FFAD84" fill-opacity="0.88"/>
+    <rect x="284" y="272" width="40" height="10" rx="3" fill="#FF6E57" fill-opacity="0.9"/>
+  </g><g xmlns="http://www.w3.org/2000/svg" filter="url(#ribbon-shadow)">
+    <!-- Vertical Stem & Upper Rounded Shoulder -->
+    <path d="M180 462              L180 184              C180 132 208 112 260 112              L314 112              L314 166              L262 166              C242 166 236 174 236 196              L236 462              Z" fill="url(#p-stem)"/>
+
+    <!-- Folded Sweeping Ribbon Arch of the P Bowl -->
+    <path d="M180 430              C180 356 236 312 310 304              C352 299 374 276 374 238              L374 202              L424 202              L424 242              C424 316 378 360 302 366              C252 370 218 394 180 430              Z" fill="url(#p-ribbon)"/>
+  </g><g xmlns="http://www.w3.org/2000/svg">
+    <!-- Inner Grid Transition Squares -->
+    <rect x="319" y="109" width="26" height="26" rx="3" fill="url(#px-gold)"/>
+    <rect x="348" y="88" width="14" height="14" rx="2" fill="#FFCC89"/>
+    <rect x="319" y="142" width="24" height="24" rx="3" fill="url(#px-gold)"/>
+    <rect x="353" y="113" width="28" height="28" rx="3.5" fill="url(#px-gold)"/>
+    <rect x="349" y="152" width="25" height="25" rx="3" fill="#FFA463"/>
+    <rect x="380" y="138" width="27" height="27" rx="3.5" fill="#FFCE8A"/>
+    <rect x="382" y="176" width="27" height="27" rx="3.5" fill="url(#px-coral)"/>
+
+    <!-- Floating Trailing Pixel Blocks Top-Right -->
+    <rect x="396" y="75" width="18" height="18" rx="2.5" fill="#FF734D"/>
+    <rect x="415" y="70" width="14" height="14" rx="2" fill="#FF5D46"/>
+    <rect x="416" y="120" width="15" height="15" rx="2" fill="#FF5D46"/>
+    <rect x="434" y="54" width="20" height="20" rx="2.5" fill="#FFA663"/>
+    <rect x="453" y="90" width="24" height="24" rx="3" fill="#FF8953"/>
+    <rect x="439" y="137" width="14" height="14" rx="2" fill="#FFA663"/>
+  </g></g>
+<text x="356" y="633.92" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13.50" font-weight="700" fill="#ffffff" fill-opacity="0.92">Welcome to Perfection Per Pixel</text>
+<text x="356" y="649.62" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">Pick a tool on the sidebar or start in one click</text>
+<text x="613" y="642.62" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">✕</text>
+<rect x="312" y="666" width="153.50" height="34" rx="9" fill="#0a84ff"/>
+<text x="323" y="686.08" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.50" font-weight="600" fill="#ffffff">✨ Load Sample Poster</text>
+<rect x="472.50" y="666" width="153.50" height="34" rx="9" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="483.50" y="685.58" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.50" font-weight="500" fill="#ffffff" fill-opacity="0.92">▢ Draw Rectangle</text>
+<rect x="312" y="707" width="153.50" height="33" rx="9" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="323" y="726.58" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.50" font-weight="500" fill="#ffffff" fill-opacity="0.92">T Add Text</text>
+<rect x="472.50" y="707" width="153.50" height="33" rx="9" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="483.50" y="726.58" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.50" font-weight="500" fill="#ffffff" fill-opacity="0.92">📂 Open / Drop File</text>
+<line x1="312" y1="751" x2="626" y2="751" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="312" y="769.66" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.50" font-weight="700" fill="#ebebf5" fill-opacity="0.64">Quick Start:</text>
+<text x="369.89" y="769.66" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.50" font-weight="400" fill="#ebebf5" fill-opacity="0.64">Click once to drop a shape or drag to size it.</text>
+<text x="312" y="786.66" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.50" font-weight="700" fill="#ebebf5" fill-opacity="0.64">Colors:</text>
+<text x="346.09" y="786.66" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.50" font-weight="400" fill="#ebebf5" fill-opacity="0.64">Left-click swatch = Fill • Right-click = Outline.</text>
+<text x="312" y="803.66" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.50" font-weight="700" fill="#ebebf5" fill-opacity="0.64">Navigate:</text>
+<text x="359.34" y="803.66" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.50" font-weight="400" fill="#ebebf5" fill-opacity="0.64">Hold</text>
+<text x="387.44" y="803.66" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.50" font-weight="700" fill="#ebebf5" fill-opacity="0.64">Space + Drag</text>
+<text x="453.39" y="803.66" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.50" font-weight="400" fill="#ebebf5" fill-opacity="0.64">to pan • Mouse Wheel to zoom •</text>
+<text x="312" y="817.66" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.50" font-weight="700" fill="#ebebf5" fill-opacity="0.64">Ctrl+K</text>
+<text x="344.05" y="817.66" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.50" font-weight="400" fill="#ebebf5" fill-opacity="0.64">to search.</text>
+</g>
+</g>
+<rect x="254" y="862" width="875" height="30" rx="12" fill="#262830" fill-opacity="0.74" stroke="#ffffff" stroke-width="1" stroke-opacity="0.15"/>
+<g clip-path="url(#clip_dom_7)">
+<text x="265" y="879.62" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">X: 0.00 mm Y: 0.00 mm</text>
+<text x="387.66" y="879.62" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">No selection</text>
+<text x="460.33" y="879.62" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">Fill</text>
+<rect x="478.70" y="871" width="14" height="12" rx="4" fill="#40c057" stroke="#ffffff" stroke-width="1" stroke-opacity="0.15"/>
+<text x="504.70" y="879.62" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">Line</text>
+<rect x="529.53" y="871" width="14" height="12" rx="4" fill="#000000" stroke="#ffffff" stroke-width="1" stroke-opacity="0.15"/>
+<text x="548.53" y="879.62" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">1 pt</text>
+<text x="579.67" y="879.62" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.42">Ready — Pick Tool (Space).</text>
+<text x="993.02" y="879.62" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">210 × 297 mm</text>
+<rect x="1076.11" y="867.50" width="41.89" height="19" rx="9.50" fill="#ffffff" fill-opacity="0.07"/>
+<text x="1084.11" y="879.62" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#ffffff" fill-opacity="0.92">100%</text>
+</g>
+<rect x="1139" y="56" width="311" height="844" fill="url(#lg_3)"/>
+<line x1="1139" y1="56" x2="1139" y2="900" stroke="#ffffff" stroke-width="1" stroke-opacity="0.15"/>
+<line x1="1412" y1="56" x2="1412" y2="900" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<rect x="1150" y="66" width="228" height="29" rx="14.50" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<rect x="1153" y="69" width="54" height="23" rx="11.50" fill="#ffffff" fill-opacity="0.09"/>
+<text x="1165.83" y="83.12" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#ffffff" fill-opacity="0.92">Props</text>
+<text x="1217.22" y="83.12" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Objects</text>
+<text x="1278.91" y="83.12" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Align</text>
+<text x="1331.48" y="83.12" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="500" fill="#ebebf5" fill-opacity="0.64">Effects</text>
+<text x="1388" y="85.12" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">✕</text>
+<line x1="1140" y1="125" x2="1411" y2="125" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="1152" y="113.12" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#ebebf5" fill-opacity="0.64">Object Properties</text>
+<rect x="1150" y="135" width="251" height="106" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="1161" y="155.66" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.50" font-weight="700" fill="#ebebf5" fill-opacity="0.64">Typography (Text Tool)</text>
+<rect x="1161" y="168" width="229" height="25" rx="8" fill="#000000" fill-opacity="0.26" stroke="#ffffff" stroke-width="1" stroke-opacity="0.15"/>
+<text x="1171" y="185.08" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.50" font-weight="400" fill="#ffffff" fill-opacity="0.92">Arial</text>
+<text x="1371.64" y="183.70" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="400" fill="#ebebf5" fill-opacity="0.64">▾</text>
+<text x="1161" y="218.58" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.50" font-weight="400" fill="#ebebf5" fill-opacity="0.64">Size</text>
+<rect x="1225" y="203.50" width="62.95" height="24" rx="8" fill="#000000" fill-opacity="0.26" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="1233" y="219.35" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ffffff">36</text>
+<rect x="1295.95" y="201" width="29.38" height="29" rx="8" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="1306.95" y="218.58" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.50" font-weight="700" fill="#ffffff" fill-opacity="0.92">B</text>
+<rect x="1333.33" y="201" width="56.67" height="29" rx="8" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="1344.33" y="218.58" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.50" font-weight="500" fill="#ffffff" fill-opacity="0.92">+ Font</text>
+<rect x="1150" y="251" width="251" height="136" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="1161" y="271.66" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.50" font-weight="700" fill="#ebebf5" fill-opacity="0.64">Default Style (Next Shape)</text>
+<text x="1161" y="300.08" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.50" font-weight="400" fill="#ebebf5" fill-opacity="0.64">Fill</text>
+<rect x="1225" y="284" width="165" height="26" rx="7" fill="#40c057" stroke="#ffffff" stroke-width="1" stroke-opacity="0.15"/>
+<text x="1161" y="334.08" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.50" font-weight="400" fill="#ebebf5" fill-opacity="0.64">Outline</text>
+<rect x="1225" y="318" width="165" height="26" rx="7" fill="#000000" stroke="#ffffff" stroke-width="1" stroke-opacity="0.15"/>
+<text x="1161" y="367.08" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11.50" font-weight="400" fill="#ebebf5" fill-opacity="0.64">Line (pt)</text>
+<rect x="1225" y="352" width="165" height="24" rx="8" fill="#000000" fill-opacity="0.26" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="1233" y="367.85" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ffffff">1</text>
+<rect x="1150" y="397" width="251" height="107.75" rx="12" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="1161" y="417.66" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10.50" font-weight="700" fill="#ebebf5" fill-opacity="0.64">Quick Tips</text>
+<text x="1161" y="440.12" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">• Click or drag any shape on the left toolbox.</text>
+<text x="1161" y="456.06" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">• Select an object to edit Fill, Outline, Corner</text>
+<text x="1161" y="472" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">Radius, Shadow &amp; Opacity here.</text>
+<text x="1161" y="487.93" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">• Hold</text>
+<text x="1194.91" y="487.93" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#ebebf5" fill-opacity="0.64">Space + Drag</text>
+<text x="1264" y="487.93" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#ebebf5" fill-opacity="0.64">to pan around.</text>
+<rect x="1420" y="66" width="22" height="18" rx="6" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<text x="1426.75" y="78.04" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="#ffffff">+</text>
+<rect x="1420" y="87" width="22" height="18" rx="6" fill="#ffffff" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="108" width="22" height="18" rx="6" fill="#000000" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="129" width="22" height="18" rx="6" fill="#333333" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="150" width="22" height="18" rx="6" fill="#666666" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="171" width="22" height="18" rx="6" fill="#999999" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="192" width="22" height="18" rx="6" fill="#cccccc" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="213" width="22" height="18" rx="6" fill="#e6e6e6" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="234" width="22" height="18" rx="6" fill="#ffffff" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="255" width="22" height="18" rx="6" fill="#800000" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="276" width="22" height="18" rx="6" fill="#cc0000" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="297" width="22" height="18" rx="6" fill="#ff0000" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="318" width="22" height="18" rx="6" fill="#ff4d4d" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="339" width="22" height="18" rx="6" fill="#ff9999" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="360" width="22" height="18" rx="6" fill="#993300" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="381" width="22" height="18" rx="6" fill="#e65c00" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="402" width="22" height="18" rx="6" fill="#ff6600" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="423" width="22" height="18" rx="6" fill="#ff944d" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="444" width="22" height="18" rx="6" fill="#ffcc99" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="465" width="22" height="18" rx="6" fill="#997a00" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="486" width="22" height="18" rx="6" fill="#e6b800" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="507" width="22" height="18" rx="6" fill="#ffcc00" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="528" width="22" height="18" rx="6" fill="#ffe066" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="549" width="22" height="18" rx="6" fill="#fff2b3" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="570" width="22" height="18" rx="6" fill="#004d00" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="591" width="22" height="18" rx="6" fill="#008000" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="612" width="22" height="18" rx="6" fill="#40c057" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="633" width="22" height="18" rx="6" fill="#8ce99a" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="654" width="22" height="18" rx="6" fill="#d3f9d8" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="675" width="22" height="18" rx="6" fill="#006666" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="696" width="22" height="18" rx="6" fill="#009999" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="717" width="22" height="18" rx="6" fill="#00cccc" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="738" width="22" height="18" rx="6" fill="#66e0e0" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="759" width="22" height="18" rx="6" fill="#b3f5f5" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="780" width="22" height="18" rx="6" fill="#003380" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="801" width="22" height="18" rx="6" fill="#005ce6" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="822" width="22" height="18" rx="6" fill="#339af0" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="843" width="22" height="18" rx="6" fill="#74c0fc" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="864" width="22" height="18" rx="6" fill="#d0ebff" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="885" width="22" height="18" rx="6" fill="#190066" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1420" y="906" width="22" height="18" rx="6" fill="#4d0099" stroke="#ffffff" stroke-width="1" stroke-opacity="0.22"/>
+<rect x="1417" y="870" width="28" height="22" rx="6" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-width="1" stroke-opacity="0.08"/>
+<text x="1424" y="884.28" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="9" font-weight="600" fill="#ebebf5" fill-opacity="0.64">RGB</text>
+</g>
+</svg>
