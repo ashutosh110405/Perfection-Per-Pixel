@@ -1067,4 +1067,1122 @@ window.PPP = (() => {
 
     artLayer.activate();
   }
+
+  function collectEditablePaths(item, out = []) {
+    if (!item) return out;
+    if (item instanceof paper.Path) {
+      out.push(item);
+    } else if (item instanceof paper.CompoundPath || item instanceof paper.Group) {
+      (item.children || []).forEach((c) => collectEditablePaths(c, out));
+    }
+    return out;
+  }
+
+  function renderShapeNodesOverlay(item, z) {
+    if (item instanceof paper.Shape && window.PPPShaping) {
+      item = PPPShaping.toPathItem(item);
+      state.selectedItems = [item];
+    }
+    const paths = collectEditablePaths(item);
+
+    if (!paths.length) {
+      // Draw selection box for non-path items (e.g. unconverted text)
+      new paper.Path.Rectangle({
+        rectangle: item.bounds,
+        strokeColor: '#339af0',
+        strokeWidth: 1 / z,
+        dashArray: [3 / z, 2 / z]
+      });
+      return;
+    }
+
+    const selNodes = window.PPPTools ? window.PPPTools.getSelectedNodes() : [];
+
+    paths.forEach((path) => {
+      // Path outline highlight (explicitly insert into overlayLayer, NOT path.parent!)
+      const cloneOutline = path.clone({ insert: false });
+      cloneOutline.fillColor = null;
+      cloneOutline.strokeColor = '#339af0';
+      cloneOutline.strokeWidth = 1.2 / z;
+      cloneOutline.dashArray = null;
+      overlayLayer.addChild(cloneOutline);
+
+      path.segments.forEach((seg, idx) => {
+        const isSel = selNodes.includes(seg);
+        // Bezier handles
+        if (seg.handleIn && seg.handleIn.length > 0.5) {
+          const hp = seg.point.add(seg.handleIn);
+          new paper.Path.Line({
+            from: seg.point,
+            to: hp,
+            strokeColor: '#845ef7',
+            strokeWidth: 1 / z
+          });
+          new paper.Path.Circle({
+            center: hp,
+            radius: 3.5 / z,
+            fillColor: '#ffffff',
+            strokeColor: '#845ef7',
+            strokeWidth: 1.3 / z
+          });
+          state.activeHandles.push({ kind: 'handleIn', seg, path, point: hp, cursor: 'pointer' });
+        }
+        if (seg.handleOut && seg.handleOut.length > 0.5) {
+          const hp = seg.point.add(seg.handleOut);
+          new paper.Path.Line({
+            from: seg.point,
+            to: hp,
+            strokeColor: '#845ef7',
+            strokeWidth: 1 / z
+          });
+          new paper.Path.Circle({
+            center: hp,
+            radius: 3.5 / z,
+            fillColor: '#ffffff',
+            strokeColor: '#845ef7',
+            strokeWidth: 1.3 / z
+          });
+          state.activeHandles.push({ kind: 'handleOut', seg, path, point: hp, cursor: 'pointer' });
+        }
+
+        // Node anchor point
+        const sz = (isSel ? 7 : 5.5) / z;
+        new paper.Path.Rectangle({
+          point: [seg.point.x - sz / 2, seg.point.y - sz / 2],
+          size: [sz, sz],
+          fillColor: isSel ? '#40c057' : '#ffffff',
+          strokeColor: isSel ? '#ffffff' : '#1971c2',
+          strokeWidth: 1.4 / z
+        });
+        state.activeHandles.push({ kind: 'node', seg, path, idx, point: seg.point, cursor: 'move' });
+      });
+    });
+  }
+
+  function renderGradientOverlay(item, z) {
+    const fc = item.fillColor;
+    if (!fc || !fc.gradient) return;
+    const o = fc.origin;
+    const d = fc.destination;
+    if (!o || !d) return;
+
+    new paper.Path.Line({
+      from: o,
+      to: d,
+      strokeColor: '#ffd43b',
+      strokeWidth: 1.6 / z,
+      dashArray: [4 / z, 3 / z]
+    });
+    const stops = fc.gradient.stops || [];
+    const cStart = stops[0]?.color || '#ffffff';
+    const cEnd = stops[stops.length - 1]?.color || '#000000';
+
+    new paper.Path.Rectangle({
+      center: o,
+      size: [9 / z, 9 / z],
+      fillColor: cStart,
+      strokeColor: '#ffffff',
+      strokeWidth: 1.5 / z
+    });
+    state.activeHandles.push({ kind: 'gradStart', item, point: o, cursor: 'move' });
+
+    new paper.Path.Circle({
+      center: d,
+      radius: 5 / z,
+      fillColor: cEnd,
+      strokeColor: '#ffffff',
+      strokeWidth: 1.5 / z
+    });
+    state.activeHandles.push({ kind: 'gradEnd', item, point: d, cursor: 'move' });
+  }
+
+  // History Undo / Redo
+  function pushHistory() {
+    const json = artLayer.exportJSON({ asString: true });
+    if (state.historyIndex >= 0 && state.history[state.historyIndex] === json) return;
+    state.history = state.history.slice(0, state.historyIndex + 1);
+    state.history.push(json);
+    if (state.history.length > 60) state.history.shift();
+    state.historyIndex = state.history.length - 1;
+    state.dirty = state.dirty || state.historyIndex > 0;
+    updateWindowTitle();
+    emit('historyChanged');
+  }
+
+  function undo() {
+    if (state.historyIndex <= 0) return toast('Nothing to undo');
+    state.historyIndex--;
+    restoreArtJSON(state.history[state.historyIndex]);
+    toast('Undo');
+  }
+
+  function redo() {
+    if (state.historyIndex >= state.history.length - 1) return toast('Nothing to redo');
+    state.historyIndex++;
+    restoreArtJSON(state.history[state.historyIndex]);
+    toast('Redo');
+  }
+
+  function restoreArtJSON(json) {
+    clearSelection();
+    artLayer.removeChildren();
+    if (json) {
+      artLayer.importJSON(json);
+    }
+    if (state.viewMode === 'wireframe') applyViewMode('wireframe');
+    renderOverlay();
+    emit('historyChanged');
+    emit('selectionChanged');
+    emit('objectsChanged');
+  }
+
+  // Multi-page management
+  function syncActivePageJSON() {
+    const pg = currentPage();
+    if (pg) {
+      pg.artJSON = artLayer.exportJSON({ asString: true });
+    }
+  }
+
+  function switchPage(index) {
+    if (index === state.activePageIndex || index < 0 || index >= state.pages.length) return;
+    syncActivePageJSON();
+    clearSelection();
+    state.activePageIndex = index;
+    const pg = currentPage();
+    artLayer.removeChildren();
+    if (pg.artJSON) artLayer.importJSON(pg.artJSON);
+    state.history = [artLayer.exportJSON({ asString: true })];
+    state.historyIndex = 0;
+    zoomToPage({ instant: true });
+    renderGuides();
+    emit('pagesChanged');
+    emit('objectsChanged');
+    emit('selectionChanged');
+  }
+
+  function addPage(duplicate = false) {
+    syncActivePageJSON();
+    const cur = currentPage();
+    const newPg = {
+      id: 'pg_' + Date.now(),
+      name: `Page ${state.pages.length + 1}`,
+      widthPx: cur.widthPx,
+      heightPx: cur.heightPx,
+      guides: duplicate ? JSON.parse(JSON.stringify(cur.guides)) : [],
+      artJSON: duplicate ? cur.artJSON : null
+    };
+    state.pages.push(newPg);
+    switchPage(state.pages.length - 1);
+    toast(duplicate ? 'Page duplicated' : 'New page inserted');
+  }
+
+  function deletePage(index) {
+    if (state.pages.length <= 1) return toast('Cannot delete the last page');
+    state.pages.splice(index, 1);
+    if (state.activePageIndex >= state.pages.length) {
+      state.activePageIndex = state.pages.length - 1;
+    }
+    const pg = currentPage();
+    artLayer.removeChildren();
+    if (pg.artJSON) artLayer.importJSON(pg.artJSON);
+    if (window.PPPFonts?.ensureFontLoaded) {
+      const warmFonts = (it) => {
+        if (it instanceof paper.PointText && it.fontFamily) window.PPPFonts.ensureFontLoaded(it.fontFamily);
+        if (it.children) it.children.forEach(warmFonts);
+      };
+      artLayer.children.forEach(warmFonts);
+    }
+    clearSelection();
+    zoomToPage({ instant: true });
+    renderGuides();
+    emit('pagesChanged');
+    emit('objectsChanged');
+  }
+
+  function setPageSize(widthPx, heightPx, unit) {
+    const pg = currentPage();
+    if (!pg) return;
+    pg.widthPx = widthPx;
+    pg.heightPx = heightPx;
+    if (unit) state.unit = unit;
+    state.gridSpacingPx = U.toPx(state.unit === 'mm' ? 10 : state.unit === 'in' ? 0.5 : state.unit === 'cm' ? 1 : 25, state.unit);
+    zoomToPage({ instant: true });
+    emit('docChanged');
+    emit('pagesChanged');
+  }
+
+  function switchPageOrientation() {
+    const pg = currentPage();
+    if (!pg) return;
+    const tmp = pg.widthPx;
+    pg.widthPx = pg.heightPx;
+    pg.heightPx = tmp;
+    zoomToPage({ instant: true });
+    emit('pagesChanged');
+    toast('Page orientation switched');
+  }
+
+  // Apply Fill / Stroke to selected items or defaults
+  function applyFillColor(colorStr, opts = {}) {
+    state.toolDefaults.fillColor = colorStr;
+    if (state.selectedItems.length) {
+      let addedTextStroke = false;
+      state.selectedItems.forEach((it) => {
+        if (setItemFill(it, colorStr)) addedTextStroke = true;
+      });
+      if (addedTextStroke) {
+        toast('Text fill cleared — added 1pt outline so text stays visible');
+      }
+      if (!opts.skipRender) {
+        if (window.paper?.view) window.paper.view.update();
+        renderOverlay();
+      }
+      if (opts.commit !== false) {
+        pushHistory();
+        emit('selectionChanged');
+        emit('objectsChanged');
+      }
+    } else {
+      emit('defaultsChanged');
+    }
+  }
+
+  function setItemFill(item, colorStr) {
+    if (item instanceof paper.Group && !item.data?.isPowerClip) {
+      let added = false;
+      item.children.forEach((c) => { if (setItemFill(c, colorStr)) added = true; });
+      return added;
+    }
+    if (item.data?.isPowerClip && item.children.length) {
+      item.children[0].fillColor = colorStr || null;
+      return false;
+    }
+    item.fillColor = colorStr || null;
+    if (!colorStr && item instanceof paper.PointText && (!item.strokeColor || !item.strokeWidth)) {
+      item.strokeColor = state.toolDefaults.strokeColor || '#000000';
+      item.strokeWidth = U.toPx(Math.max(0.75, state.toolDefaults.strokeWidthPt || 1), 'pt');
+      return true;
+    }
+    return false;
+  }
+
+  function buildPaperGradientForItem(item, { type = 'linear', stops = [], angleDeg = 0 }) {
+    const b = item.bounds;
+    const rad = ((Number(angleDeg) || 0) * Math.PI) / 180;
+    const isRadial = type === 'radial';
+    const halfLen = isRadial
+      ? Math.max(b.width, b.height, 10) / 2
+      : Math.max(4, (Math.abs(Math.cos(rad)) * b.width + Math.abs(Math.sin(rad)) * b.height) / 2);
+    const dx = Math.cos(rad) * halfLen;
+    const dy = Math.sin(rad) * halfLen;
+    const paperStops = (stops.length >= 2 ? stops : [{ color: '#38BDF8', offset: 0, opacity: 1 }, { color: '#818CF8', offset: 1, opacity: 1 }])
+      .slice()
+      .sort((a, b2) => a.offset - b2.offset)
+      .map((st) => {
+        const c = new paper.Color(st.color || '#000000');
+        c.alpha = st.opacity != null ? Math.max(0, Math.min(1, st.opacity)) : 1;
+        return [c, Math.max(0, Math.min(1, st.offset ?? 0))];
+      });
+    return {
+      gradient: { stops: paperStops, radial: isRadial },
+      origin: isRadial ? b.center.clone() : b.center.subtract([dx, dy]),
+      destination: isRadial ? b.center.add([halfLen, 0]) : b.center.add([dx, dy])
+    };
+  }
+
+  function applyGradientFill(spec, opts = {}) {
+    if (!state.selectedItems.length) return;
+    const applyTo = (it) => {
+      if (it instanceof paper.Group && !it.data?.isPowerClip) {
+        it.children.forEach(applyTo);
+        return;
+      }
+      const target = (it.data?.isPowerClip && it.children.length) ? it.children[0] : it;
+      target.fillColor = buildPaperGradientForItem(target, spec);
+    };
+    state.selectedItems.forEach(applyTo);
+    if (window.paper?.view) window.paper.view.update();
+    renderOverlay();
+    if (opts.commit !== false) {
+      pushHistory();
+      emit('selectionChanged');
+      emit('objectsChanged');
+    }
+  }
+
+  function applyStrokeColor(colorStr) {
+    state.toolDefaults.strokeColor = colorStr;
+    if (state.selectedItems.length) {
+      state.selectedItems.forEach((it) => setItemStrokeColor(it, colorStr));
+      pushHistory();
+      emit('selectionChanged');
+      emit('objectsChanged');
+    } else {
+      emit('defaultsChanged');
+    }
+  }
+
+  function setItemStrokeColor(item, colorStr) {
+    if (item instanceof paper.Group) {
+      item.children.forEach((c) => setItemStrokeColor(c, colorStr));
+      return;
+    }
+    item.strokeColor = colorStr || null;
+    if (colorStr && (!item.strokeWidth || item.strokeWidth === 0)) {
+      item.strokeWidth = U.toPx(state.toolDefaults.strokeWidthPt || 1, 'pt');
+    }
+  }
+
+  function applyOutlineProps({ color, none, widthPt, style, cap, join }) {
+    state.toolDefaults.strokeColor = none ? null : color;
+    state.toolDefaults.strokeWidthPt = widthPt;
+    state.toolDefaults.strokeDash = style;
+    state.toolDefaults.strokeCap = cap;
+    state.toolDefaults.strokeJoin = join;
+
+    const wPx = U.toPx(widthPt, 'pt');
+    const dash = style === 'dashed' ? [wPx * 4 + 4, wPx * 2 + 3]
+      : style === 'dotted' ? [wPx + 1, wPx * 2 + 2]
+      : style === 'dashdot' ? [wPx * 4 + 4, wPx * 2 + 2, wPx + 1, wPx * 2 + 2]
+      : null;
+
+    if (state.selectedItems.length) {
+      const applyTo = (it) => {
+        if (it instanceof paper.Group) { it.children.forEach(applyTo); return; }
+        it.strokeColor = none ? null : color;
+        it.strokeWidth = none ? 0 : wPx;
+        it.dashArray = dash;
+        it.strokeCap = cap;
+        it.strokeJoin = join;
+      };
+      state.selectedItems.forEach(applyTo);
+      pushHistory();
+      emit('selectionChanged');
+    } else {
+      emit('defaultsChanged');
+    }
+  }
+
+  // Serialization & Export
+  function serializeProject() {
+    syncActivePageJSON();
+    return JSON.stringify({
+      format: 'PPP-STUDIO',
+      version: 1,
+      docName: state.docName,
+      unit: state.unit,
+      activePageIndex: state.activePageIndex,
+      pages: state.pages
+    }, null, 2);
+  }
+
+  function loadProjectJSON(jsonStr, filePath, fileName) {
+    const data = JSON.parse(jsonStr);
+    if (!data || !Array.isArray(data.pages) || !data.pages.length) {
+      throw new Error('Invalid Perfection Per Pixel project file');
+    }
+    state.docName = fileName || data.docName || 'Untitled.ppp';
+    state.filePath = filePath || null;
+    state.unit = data.unit || 'mm';
+    state.pages = data.pages;
+    state.activePageIndex = Math.min(data.activePageIndex || 0, data.pages.length - 1);
+
+    const pg = currentPage();
+    artLayer.removeChildren();
+    if (pg.artJSON) artLayer.importJSON(pg.artJSON);
+    if (window.PPPFonts?.ensureFontLoaded) {
+      const warmFonts = (it) => {
+        if (it instanceof paper.PointText && it.fontFamily) window.PPPFonts.ensureFontLoaded(it.fontFamily);
+        if (it.children) it.children.forEach(warmFonts);
+      };
+      artLayer.children.forEach(warmFonts);
+    }
+    clearSelection();
+    state.history = [artLayer.exportJSON({ asString: true })];
+    state.historyIndex = 0;
+    state.dirty = false;
+
+    zoomToPage({ instant: true });
+    renderGuides();
+    emit('docChanged');
+    emit('pagesChanged');
+    emit('objectsChanged');
+    emit('selectionChanged');
+    updateWindowTitle();
+    toast(`Opened ${state.docName}`);
+  }
+
+  function buildExportSVG(scope = 'page') {
+    const pg = currentPage();
+    let bounds;
+    if (scope === 'selection' && state.selectedItems.length) {
+      bounds = getSelectionBounds().expand(4);
+    } else {
+      bounds = new paper.Rectangle(0, 0, pg.widthPx, pg.heightPx);
+    }
+
+    // Export only artLayer items cleanly
+    const prevMode = state.viewMode;
+    if (prevMode === 'wireframe') applyViewMode('enhanced');
+
+    backdropLayer.visible = false;
+    guideLayer.visible = false;
+    overlayLayer.visible = false;
+
+    const svgNode = paper.project.exportSVG({
+      asString: false,
+      bounds: bounds,
+      precision: 3
+    });
+
+    backdropLayer.visible = true;
+    guideLayer.visible = state.showGuides;
+    overlayLayer.visible = true;
+    if (prevMode === 'wireframe') applyViewMode('wireframe');
+
+    svgNode.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    svgNode.setAttribute('width', `${bounds.width}`);
+    svgNode.setAttribute('height', `${bounds.height}`);
+    svgNode.setAttribute('viewBox', `${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`);
+    if (window.PPPFonts?.getExportFontStyleTag) {
+      const items = (scope === 'selection' && state.selectedItems.length) ? state.selectedItems : getArtItems();
+      const cssImport = window.PPPFonts.getExportFontStyleTag(items);
+      if (cssImport) {
+        const styleEl = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+        styleEl.textContent = cssImport;
+        svgNode.insertBefore(styleEl, svgNode.firstChild);
+      }
+    }
+    return {
+      svgString: new XMLSerializer().serializeToString(svgNode),
+      bounds
+    };
+  }
+
+  async function renderRasterDataURL(format = 'png', scope = 'page', dpi = 300, transparent = true, quality = 0.94) {
+    const { svgString, bounds } = buildExportSVG(scope);
+    const fmt = format.toLowerCase();
+    const scale = fmt === 'ico' ? (256 / Math.max(1, Math.max(bounds.width, bounds.height))) : (dpi / 96);
+    const outW = fmt === 'ico' ? 256 : Math.max(1, Math.round(bounds.width * scale));
+    const outH = fmt === 'ico' ? 256 : Math.max(1, Math.round(bounds.height * scale));
+
+    const off = document.createElement('canvas');
+    off.width = outW;
+    off.height = outH;
+    const ctx = off.getContext('2d');
+    const opaqueOnly = fmt === 'jpg' || fmt === 'jpeg' || fmt === 'bmp';
+    if (opaqueOnly || !transparent) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, outW, outH);
+    }
+
+    const img = new Image();
+    const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(svgBlob);
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = url;
+    });
+    if (fmt === 'ico') {
+      const fitScale = Math.min(240 / Math.max(1, bounds.width), 240 / Math.max(1, bounds.height));
+      const dw = bounds.width * fitScale;
+      const dh = bounds.height * fitScale;
+      ctx.drawImage(img, (256 - dw) / 2, (256 - dh) / 2, dw, dh);
+    } else {
+      ctx.drawImage(img, 0, 0, outW, outH);
+    }
+    URL.revokeObjectURL(url);
+
+    if (fmt === 'jpg' || fmt === 'jpeg') return off.toDataURL('image/jpeg', quality);
+    if (fmt === 'webp') return off.toDataURL('image/webp', quality);
+    return off.toDataURL('image/png');
+  }
+
+  function buildExportHTML(scope = 'page') {
+    const { svgString } = buildExportSVG(scope);
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>${state.docName} — Perfection Per Pixel</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #1e2026; }
+    svg { max-width: 96vw; max-height: 96vh; background: #ffffff; box-shadow: 0 18px 50px rgba(0,0,0,0.45); }
+  </style>
+</head>
+<body>
+${svgString}
+</body>
+</html>`;
+  }
+
+  function buildExportEPS(scope = 'page') {
+    const pg = currentPage();
+    const bounds = (scope === 'selection' && state.selectedItems.length)
+      ? getSelectionBounds().expand(4)
+      : new paper.Rectangle(0, 0, pg.widthPx, pg.heightPx);
+    const pxToPt = 72 / 96;
+    const wPt = (bounds.width * pxToPt).toFixed(2);
+    const hPt = (bounds.height * pxToPt).toFixed(2);
+    const toX = (x) => ((x - bounds.x) * pxToPt).toFixed(2);
+    const toY = (y) => ((bounds.height - (y - bounds.y)) * pxToPt).toFixed(2);
+
+    const lines = [
+      '%!PS-Adobe-3.0 EPSF-3.0',
+      `%%Title: ${state.docName}`,
+      '%%Creator: Perfection Per Pixel',
+      `%%BoundingBox: 0 0 ${Math.ceil(parseFloat(wPt))} ${Math.ceil(parseFloat(hPt))}`,
+      '%%EndComments',
+      'gsave'
+    ];
+
+    const emitPathCmds = (path) => {
+      if (!path.segments || !path.segments.length) return;
+      const segs = path.segments;
+      lines.push(`${toX(segs[0].point.x)} ${toY(segs[0].point.y)} moveto`);
+      const count = path.closed ? segs.length : segs.length - 1;
+      for (let i = 0; i < count; i++) {
+        const cur = segs[i];
+        const next = segs[(i + 1) % segs.length];
+        const c1 = cur.point.add(cur.handleOut);
+        const c2 = next.point.add(next.handleIn);
+        if (cur.handleOut.length < 0.05 && next.handleIn.length < 0.05) {
+          lines.push(`${toX(next.point.x)} ${toY(next.point.y)} lineto`);
+        } else {
+          lines.push(`${toX(c1.x)} ${toY(c1.y)} ${toX(c2.x)} ${toY(c2.y)} ${toX(next.point.x)} ${toY(next.point.y)} curveto`);
+        }
+      }
+      if (path.closed) lines.push('closepath');
+    };
+
+    const walk = (item) => {
+      if (!item || !item.visible) return;
+      if (item instanceof paper.Shape) {
+        const tmp = item.toPath(false);
+        walk(tmp);
+        tmp.remove();
+        return;
+      }
+      if (item instanceof paper.Group) {
+        item.children.forEach(walk);
+        return;
+      }
+      if (item instanceof paper.PointText) {
+        const col = item.fillColor ? new paper.Color(item.fillColor) : new paper.Color('#000000');
+        lines.push(`${col.red.toFixed(3)} ${col.green.toFixed(3)} ${col.blue.toFixed(3)} setrgbcolor`);
+        lines.push(`/${(item.fontFamily || 'Helvetica').replace(/\s+/g, '')} findfont ${(item.fontSize * pxToPt).toFixed(1)} scalefont setfont`);
+        const escaped = (item.content || '').replace(/[()\\]/g, '\\$&').replace(/\n/g, ' ');
+        lines.push(`${toX(item.point.x)} ${toY(item.point.y)} moveto (${escaped}) show`);
+        return;
+      }
+      if (item instanceof paper.Path || item instanceof paper.CompoundPath) {
+        lines.push('newpath');
+        const subPaths = item instanceof paper.CompoundPath ? item.children : [item];
+        subPaths.forEach(emitPathCmds);
+        if (item.fillColor) {
+          const fc = item.fillColor.gradient
+            ? (item.fillColor.gradient.stops[0]?.color || new paper.Color('#339af0'))
+            : new paper.Color(item.fillColor);
+          lines.push(`gsave ${fc.red.toFixed(3)} ${fc.green.toFixed(3)} ${fc.blue.toFixed(3)} setrgbcolor fill grestore`);
+        }
+        if (item.strokeColor && item.strokeWidth > 0) {
+          const sc = new paper.Color(item.strokeColor);
+          lines.push(`${(item.strokeWidth * pxToPt).toFixed(2)} setlinewidth`);
+          lines.push(`${sc.red.toFixed(3)} ${sc.green.toFixed(3)} ${sc.blue.toFixed(3)} setrgbcolor stroke`);
+        } else {
+          lines.push('newpath');
+        }
+      }
+    };
+
+    const items = (scope === 'selection' && state.selectedItems.length) ? state.selectedItems : getArtItems();
+    items.forEach(walk);
+    lines.push('grestore', 'showpage', '%%EOF');
+    return lines.join('\n');
+  }
+
+  function importSVGContent(svgStr, dropPt = null, name = 'Imported SVG') {
+    if (!svgStr || typeof svgStr !== 'string' || !svgStr.toLowerCase().includes('<svg')) {
+      throw new Error('File does not contain valid SVG markup.');
+    }
+    artLayer.activate();
+    const item = paper.project.importSVG(svgStr, {
+      expandShapes: false,
+      insert: true
+    });
+    if (!item) {
+      throw new Error('Could not parse SVG geometry.');
+    }
+    const pg = currentPage();
+    if (dropPt) {
+      item.position = dropPt.clone();
+    } else if (!item.bounds.intersects(new paper.Rectangle(0, 0, pg.widthPx, pg.heightPx))) {
+      item.position = new paper.Point(pg.widthPx / 2, pg.heightPx / 2);
+    }
+    if (item.bounds.width > pg.widthPx * 1.5 || item.bounds.height > pg.heightPx * 1.5) {
+      const s = Math.min((pg.widthPx * 0.85) / Math.max(1, item.bounds.width), (pg.heightPx * 0.85) / Math.max(1, item.bounds.height));
+      if (s > 0.01 && s < 1) item.scale(s);
+    }
+    item.name = name || item.name || 'Imported SVG';
+    setSelection([item]);
+    pushHistory();
+    emit('objectsChanged');
+    toast(`Imported ${item.name}`);
+  }
+
+  function unwrapImportedPdfGroup(root, vpWidth, vpHeight, rasterEntries = null) {
+    const out = [];
+    const collect = (node, accMatrix, isRoot = false) => {
+      if (!node || node.clipMask) return;
+      const nodeMat = node.matrix ? accMatrix.appended(node.matrix) : accMatrix;
+      if (node instanceof paper.Group && (isRoot || !node.clipped)) {
+        const kids = [...node.children];
+        kids.forEach((c) => collect(c, nodeMat, false));
+        return;
+      }
+      // Replace temporary SVG raster proxy paths with exact matrix-aligned paper.Raster items
+      const rMatch = typeof node.name === 'string' && node.name.match(/^__ppp_raster_(\d+)__$/);
+      if (rMatch && rasterEntries && rasterEntries[Number(rMatch[1])]) {
+        const entry = rasterEntries[Number(rMatch[1])];
+        if (!entry.dataUrl || !entry.nw || !entry.nh) return;
+        const pClone = node.clone({ insert: false });
+        pClone.transform(accMatrix);
+        const segs = pClone.segments;
+        if (segs && segs.length >= 4) {
+          const p0 = segs[0].point;
+          const p1 = segs[1].point;
+          const p3 = segs[2].point;
+          const p2 = segs[3].point;
+          const uVec = p1.subtract(p0).divide(entry.nw);
+          const vVec = p2.subtract(p0).divide(entry.nh);
+          const ctr = p0.add(p3).multiply(0.5);
+          const raster = new paper.Raster({ source: entry.dataUrl, insert: false });
+          raster.name = entry.name || 'Image';
+          raster._pppTargetMatrix = new paper.Matrix(uVec.x, uVec.y, vVec.x, vVec.y, ctr.x, ctr.y);
+          out.push(raster);
+        }
+        pClone.remove();
+        return;
+      }
+      // Skip invisible SVG root viewport clip rectangle generated by importSVG
+      if (node instanceof paper.Shape && !node.fillColor && !node.strokeColor) {
+        const b = node.bounds;
+        if (b && b.width >= vpWidth - 3 && b.height >= vpHeight - 3) return;
+      }
+      const clone = node.clone({ insert: false });
+      if (clone instanceof paper.Path || clone instanceof paper.CompoundPath || clone instanceof paper.Shape) {
+        clone.transform(accMatrix);
+      } else if (clone instanceof paper.PointText) {
+        clone.matrix = accMatrix.appended(clone.matrix);
+        const sy = clone.matrix.scaling?.y ?? 1;
+        if (sy < 0) {
+          const prevC = clone.bounds.center.clone();
+          clone.scale(1, -1, prevC);
+        }
+        if (!clone.name) clone.name = `Text: ${(clone.content || '').slice(0, 16)}`;
+      } else if (clone instanceof paper.Raster) {
+        clone.matrix = accMatrix.appended(clone.matrix);
+      } else {
+        clone.transform(accMatrix);
+      }
+      out.push(clone);
+    };
+    collect(root, new paper.Matrix(), true);
+    return out;
+  }
+
+  async function renderPdfPageToRaster(page, targetW, targetH, name) {
+    const renderScale = 300 / 72;
+    const vp = page.getViewport({ scale: renderScale });
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(vp.width));
+    c.height = Math.max(1, Math.round(vp.height));
+    const ctx = c.getContext('2d');
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    const dataUrl = c.toDataURL('image/png');
+    const raster = new paper.Raster({ source: dataUrl, insert: false });
+    await new Promise((resolve) => {
+      raster.onLoad = resolve;
+      raster.onError = resolve;
+      if (raster.loaded) resolve();
+    });
+    if (raster.width > 0 && raster.height > 0) {
+      raster.scale(targetW / raster.width, targetH / raster.height);
+    }
+    raster.position = new paper.Point(targetW / 2, targetH / 2);
+    raster.name = name || 'PDF Page';
+    return raster;
+  }
+
+  async function extractAndProxySvgImages(docDom, namePrefix) {
+    const imgs = Array.from(docDom.querySelectorAll('image'));
+    const entries = [];
+    await Promise.all(imgs.map(async (img, idx) => {
+      const href = img.getAttribute('xlink:href') || img.getAttribute('href') || '';
+      if (!href) return;
+      const loaded = await new Promise((resolve) => {
+        const im = new Image();
+        im.onload = () => {
+          try {
+            const nw = im.naturalWidth || parseFloat(img.getAttribute('width')) || 1;
+            const nh = im.naturalHeight || parseFloat(img.getAttribute('height')) || 1;
+            const c = document.createElement('canvas');
+            c.width = nw;
+            c.height = nh;
+            c.getContext('2d').drawImage(im, 0, 0, nw, nh);
+            resolve({ dataUrl: c.toDataURL('image/png'), nw, nh });
+          } catch (_) {
+            resolve(null);
+          }
+        };
+        im.onerror = () => resolve(null);
+        im.src = href;
+        setTimeout(() => resolve(null), 1500);
+      });
+      if (!loaded) return;
+      const x = parseFloat(img.getAttribute('x') || '0') || 0;
+      const y = parseFloat(img.getAttribute('y') || '0') || 0;
+      const w = parseFloat(img.getAttribute('width') || String(loaded.nw)) || loaded.nw;
+      const h = parseFloat(img.getAttribute('height') || String(loaded.nh)) || loaded.nh;
+      const svgNs = docDom.documentElement.namespaceURI || 'http://www.w3.org/2000/svg';
+      const proxy = docDom.createElementNS(svgNs, 'path');
+      proxy.setAttribute('id', `__ppp_raster_${idx}__`);
+      proxy.setAttribute('d', `M ${x} ${y} L ${x + w} ${y} L ${x + w} ${y + h} L ${x} ${y + h} Z`);
+      proxy.setAttribute('fill', '#000000');
+      proxy.setAttribute('stroke', 'none');
+      if (img.hasAttribute('transform')) proxy.setAttribute('transform', img.getAttribute('transform'));
+      img.parentNode?.replaceChild(proxy, img);
+      entries[idx] = { ...loaded, name: `${namePrefix} Image ${idx + 1}` };
+    }));
+    return entries;
+  }
+
+  async function extractPdfPageItems(page, namePrefix = 'Vector') {
+    const scale = 96 / 72;
+    const vp = page.getViewport({ scale });
+    let items = [];
+    try {
+      const opList = await page.getOperatorList();
+      const svgGfx = new window.pdfjsLib.SVGGraphics(page.commonObjs, page.objs);
+      const svgEl = await svgGfx.getSVG(opList, vp);
+      const rawSvg = new XMLSerializer().serializeToString(svgEl);
+      const cleanSvg = rawSvg
+        .replace(/<(\/?)svg:/g, '<$1')
+        .replace(/\sxmlns:svg=/g, ' xmlns=');
+      const docDom = new DOMParser().parseFromString(cleanSvg, 'image/svg+xml');
+      const rasterEntries = await extractAndProxySvgImages(docDom, namePrefix);
+      docDom.querySelectorAll('text').forEach((txEl) => {
+        const tspans = Array.from(txEl.querySelectorAll('tspan'));
+        if (!tspans.length) return;
+        const firstT = tspans[0];
+        if (!txEl.hasAttribute('x') && firstT.hasAttribute('x')) {
+          const firstX = String(firstT.getAttribute('x')).trim().split(/[\s,]+/)[0];
+          if (firstX) txEl.setAttribute('x', firstX);
+        }
+        if (!txEl.hasAttribute('y') && firstT.hasAttribute('y')) {
+          const firstY = String(firstT.getAttribute('y')).trim().split(/[\s,]+/)[0];
+          if (firstY) txEl.setAttribute('y', firstY);
+        }
+        ['font-family', 'font-size', 'font-weight', 'font-style', 'fill'].forEach((attr) => {
+          if (!txEl.hasAttribute(attr) && firstT.hasAttribute(attr)) {
+            txEl.setAttribute(attr, firstT.getAttribute(attr));
+          }
+        });
+        // Strip per-glyph x arrays so Paper.js positions text cleanly at (x, y)
+        tspans.forEach((ts) => {
+          if (ts.hasAttribute('x')) ts.setAttribute('x', String(ts.getAttribute('x')).trim().split(/[\s,]+/)[0]);
+        });
+      });
+      const normalizedSvg = new XMLSerializer().serializeToString(docDom.documentElement);
+      const tmpGroup = paper.project.importSVG(normalizedSvg, { expandShapes: true, insert: false });
+      if (tmpGroup) {
+        items = unwrapImportedPdfGroup(tmpGroup, vp.width, vp.height, rasterEntries);
+        tmpGroup.remove();
+      }
+      // Wait for proxy Rasters to decode, then apply their exact SVG transform matrix
+      const proxyRasters = items.filter((it) => it instanceof paper.Raster && it._pppTargetMatrix);
+      await Promise.all(proxyRasters.map((r) => new Promise((res) => {
+        const applyMat = () => {
+          if (r._pppTargetMatrix) {
+            r.matrix = r._pppTargetMatrix;
+            delete r._pppTargetMatrix;
+          }
+          res();
+        };
+        if (r.loaded) return applyMat();
+        const tid = setTimeout(applyMat, 1500);
+        r.onLoad = () => { clearTimeout(tid); applyMat(); };
+        r.onError = () => { clearTimeout(tid); res(); };
+      })));
+    } catch (_) {
+      items = [];
+    }
+    if (!items.length) {
+      const raster = await renderPdfPageToRaster(page, vp.width, vp.height, `${namePrefix} Page`);
+      items = [raster];
+    }
+    return { items, widthPx: vp.width, heightPx: vp.height };
+  }
+
+  async function openOrImportPDFBytes(bytes, { mode = 'open', filePath = null, name = 'Document.pdf', dropPt = null } = {}) {
+    if (!window.pdfjsLib) {
+      throw new Error('PDF/CDR vector decoder is not loaded.');
+    }
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+    const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    // Disable OffscreenCanvas worker decoding so SVGGraphics receives readable pixel arrays for embedded images alongside vectors.
+    const doc = await window.pdfjsLib.getDocument({ data, isOffscreenCanvasSupported: false }).promise;
+    const pageCount = Math.max(1, doc.numPages || 1);
+
+    if (mode === 'open') {
+      const builtPages = [];
+      for (let pIdx = 1; pIdx <= pageCount; pIdx++) {
+        const page = await doc.getPage(pIdx);
+        const { items, widthPx, heightPx } = await extractPdfPageItems(page, name);
+        artLayer.removeChildren();
+        artLayer.activate();
+        items.forEach((it) => artLayer.addChild(it));
+        builtPages.push({
+          id: `pg_${Date.now()}_${pIdx}`,
+          name: `Page ${pIdx}`,
+          widthPx,
+          heightPx,
+          guides: [],
+          artJSON: artLayer.exportJSON({ asString: true })
+        });
+      }
+      const baseDoc = String(name || 'Document').replace(/\.(cdr|pdf|svg)$/i, '');
+      state.docName = `${baseDoc}.ppp`;
+      state.filePath = null;
+      state.pages = builtPages;
+      state.activePageIndex = 0;
+      artLayer.removeChildren();
+      if (builtPages[0]?.artJSON) artLayer.importJSON(builtPages[0].artJSON);
+      clearSelection();
+      state.history = [artLayer.exportJSON({ asString: true })];
+      state.historyIndex = 0;
+      state.dirty = false;
+      zoomToPage({ instant: true });
+      renderGuides();
+      emit('docChanged');
+      emit('pagesChanged');
+      emit('objectsChanged');
+      emit('selectionChanged');
+      updateWindowTitle();
+      toast(`Opened ${name} (${artLayer.children.length} editable objects)`);
+      return;
+    }
+
+    // Import mode: place extracted vector items onto the current active page
+    artLayer.activate();
+    const pg = currentPage();
+    const allImported = [];
+    for (let pIdx = 1; pIdx <= pageCount; pIdx++) {
+      const page = await doc.getPage(pIdx);
+      const { items } = await extractPdfPageItems(page, name);
+      if (!items.length) continue;
+      const grp = new paper.Group({ children: items, insert: true, name: pageCount > 1 ? `${name} (P${pIdx})` : name });
+      const targetCenter = dropPt
+        ? dropPt.add([(pIdx - 1) * 24, (pIdx - 1) * 24])
+        : new paper.Point(pg.widthPx / 2 + (pIdx - 1) * 24, pg.heightPx / 2 + (pIdx - 1) * 24);
+      grp.position = targetCenter;
+      if (grp.bounds.width > pg.widthPx * 1.1 || grp.bounds.height > pg.heightPx * 1.1) {
+        const s = Math.min((pg.widthPx * 0.85) / Math.max(1, grp.bounds.width), (pg.heightPx * 0.85) / Math.max(1, grp.bounds.height));
+        if (s > 0.01 && s < 1) grp.scale(s);
+      }
+      // If single page with multiple items, unwrap directly onto artLayer so every element is editable right away
+      if (pageCount === 1 && items.length > 1) {
+        const kids = [...grp.children];
+        kids.forEach((c) => { artLayer.addChild(c); allImported.push(c); });
+        grp.remove();
+      } else {
+        allImported.push(grp);
+      }
+    }
+    if (allImported.length) {
+      setSelection(allImported);
+      pushHistory();
+      emit('objectsChanged');
+      toast(`Imported ${name} (${allImported.length} editable element${allImported.length > 1 ? 's' : ''})`);
+    }
+  }
+
+  function importImageDataUrl(dataUrl, name = 'Image', dropPt = null) {
+    if (!dataUrl || !dataUrl.startsWith('data:image/')) {
+      throw new Error('Invalid image data.');
+    }
+    artLayer.activate();
+    const pg = currentPage();
+    const pos = dropPt ? dropPt.clone() : new paper.Point(pg.widthPx / 2, pg.heightPx / 2);
+    const raster = new paper.Raster({
+      source: dataUrl,
+      position: pos
+    });
+    raster.name = name;
+    raster.data.lockRatio = false;
+    raster.onError = () => {
+      raster.remove();
+      toast(`Failed to load image: ${name}`);
+    };
+    raster.onLoad = () => {
+      raster.data.naturalWidth = raster.width;
+      raster.data.naturalHeight = raster.height;
+      const maxW = pg.widthPx * 0.75;
+      const maxH = pg.heightPx * 0.75;
+      if (raster.width > maxW || raster.height > maxH) {
+        const s = Math.min(maxW / raster.width, maxH / raster.height);
+        raster.scale(s);
+      }
+      setSelection([raster]);
+      pushHistory();
+      emit('objectsChanged');
+      toast(`Imported ${name}`);
+    };
+  }
+
+  async function loadOpentypeFont(family, weight = 'normal', italic = false) {
+    const cleanFamily = String(family || 'Arial').replace(/['"]/g, '').trim() || 'Arial';
+    const key = cleanFamily.toLowerCase();
+    const wantBold = String(weight || '').toLowerCase() === 'bold' || Number(weight) >= 600;
+    const wantItalic = !!italic || /italic/i.test(String(weight || ''));
+    const cacheKey = `${key}::${wantBold ? 'bold' : 'normal'}::${wantItalic ? 'italic' : 'roman'}`;
+    if (state.fontCache.has(cacheKey)) return state.fontCache.get(cacheKey);
+
+    const pickStyle = (styles) => {
+      if (!styles?.length) return null;
+      if (wantBold && wantItalic) {
+        return styles.find((s) => /bold/i.test(s.style) && /italic|oblique/i.test(s.style))
+          || styles.find((s) => /bold/i.test(s.style))
+          || styles[0];
+      }
+      if (wantItalic) {
+        return styles.find((s) => /italic|oblique/i.test(s.style) && !/bold/i.test(s.style))
+          || styles.find((s) => /italic|oblique/i.test(s.style))
+          || styles.find((s) => /regular|normal|book/i.test(s.style))
+          || styles[0];
+      }
+      if (wantBold) {
+        return styles.find((s) => /bold/i.test(s.style) && !/italic|oblique/i.test(s.style))
+          || styles.find((s) => /bold/i.test(s.style))
+          || styles.find((s) => /regular|normal|book/i.test(s.style))
+          || styles[0];
+      }
+      return styles.find((s) => /regular|normal|book/i.test(s.style))
+        || styles.find((s) => !/italic|oblique|bold/i.test(s.style))
+        || styles[0];
+    };
+
+    // 1. Try exact match in local Windows or user-imported fonts
+    const exactLocal = state.systemFonts.find((f) => f.family.toLowerCase() === key);
+    const chosenStyle = pickStyle(exactLocal?.styles);
+    if (chosenStyle && window.pppAPI?.readFont) {
+      try {
+        const buf = await window.pppAPI.readFont(chosenStyle.path);
+        if (buf) {
+          const font = window.opentype.parse(buf);
+          font._pppIsFallback = false;
+          state.fontCache.set(cacheKey, font);
+          return font;
+        }
+      } catch (_) {}
+    }
+
+    // 2. Try fetching TTF from web font catalog cache/API (and TTC-backed Windows fonts equivalents)
+    const ttcWebEquiv = {
+      'nirmala ui': 'Noto Sans Devanagari',
+      'cambria': 'Lora'
+    };
+    const webQueryFamily = window.PPPFonts?.isWebFont(cleanFamily) ? cleanFamily : (ttcWebEquiv[key] || null);
+    if (window.pppAPI?.fetchWebFontTTF && webQueryFamily) {
+      try {
+        const buf = await window.pppAPI.fetchWebFontTTF(webQueryFamily, wantBold ? 'bold' : 'normal');
+        if (buf) {
+          const font = window.opentype.parse(buf);
+          font._pppIsFallback = false;
+          state.fontCache.set(cacheKey, font);
+          return font;
+        }
+      } catch (_) {}
+    }
+
+    // 3. Fallback to closest local system font (do NOT poison cacheKey with fallback)
+    const fallback = state.systemFonts.find((f) => f.family.toLowerCase() === 'arial')
+      || state.systemFonts.find((f) => f.family.toLowerCase().includes('arial'))
+      || state.systemFonts[0];
+    const fbStyle = pickStyle(fallback?.styles);
+    if (!fbStyle || !window.pppAPI?.readFont) return null;
+    try {
+      const buf = await window.pppAPI.readFont(fbStyle.path);
+      if (!buf) return null;
+      const font = window.opentype.parse(buf);
+      font._pppIsFallback = true;
+      return font;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  return {
+    state,
+    on,
+    emit,
+    toast,
+    init,
+    resizeCanvas,
+    currentPage,
+    createNewDocument,
+    updateWindowTitle,
+    zoomToPage,
+    zoomToAllObjects,
+    zoomToSelection,
+    setZoom,
+    panBy,
+    renderBackdrop,
+    renderGuides,
+    addGuide,
+    clearGuides,
+    drawRulers,
+    snapPoint,
+    getArtItems,
+    getArtLayer,
+    getGuideLayer,
+    getOverlayLayer,
+    applyViewMode,
+    clearSelection,
+    setSelection,
+    toggleSelectItem,
+    getSelectionBounds,
+    renderOverlay,
+    scheduleOverlay,
+    scheduleRulers,
+    pushHistory,
+    undo,
+    redo,
+    switchPage,
+    addPage,
+    deletePage,
+    setPageSize,
+    switchPageOrientation,
+    applyFillColor,
+    applyGradientFill,
+    applyStrokeColor,
+    applyOutlineProps,
+    serializeProject,
+    loadProjectJSON,
+    buildExportSVG,
+    buildExportEPS,
+    buildExportHTML,
+    renderRasterDataURL,
+    importSVGContent,
+    importImageDataUrl,
+    openOrImportPDFBytes,
+    loadOpentypeFont,
+    getPointTextLines,
+    hugTextBox,
+    setTextJustification,
+    refreshTextLayout,
+    measureTextLineWidth
+  };
 })();
