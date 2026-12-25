@@ -1,0 +1,70 @@
+/* macOS Liquid Glass Design System Tokens (Dark & Light) */
+
+:root {
+  /* Typography */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI Variable", "Inter", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
+
+  /* Window & Ambient Backdrop (Dark) */
+  --bg-ambient: radial-gradient(circle at 15% 18%, rgba(10, 132, 255, 0.22), transparent 44%),
+                radial-gradient(circle at 86% 20%, rgba(48, 209, 88, 0.16), transparent 42%),
+                radial-gradient(circle at 50% 88%, rgba(191, 90, 242, 0.16), transparent 50%),
+                #16171b;
+  --bg-canvas-stage: rgba(24, 25, 30, 0.72);
+
+  /* Layered Liquid Glass Surfaces (Dark) */
+  --glass-header: linear-gradient(180deg, rgba(44, 46, 54, 0.78), rgba(34, 36, 43, 0.68));
+  --glass-sidebar: linear-gradient(180deg, rgba(36, 38, 46, 0.72), rgba(28, 30, 37, 0.66));
+  --glass-inspector: linear-gradient(180deg, rgba(36, 38, 46, 0.74), rgba(28, 30, 37, 0.68));
+  --glass-float: rgba(38, 40, 48, 0.74);
+  --glass-card: rgba(255, 255, 255, 0.055);
+  --glass-card-hover: rgba(255, 255, 255, 0.095);
+  --glass-popover: rgba(34, 36, 44, 0.84);
+  --glass-modal: rgba(34, 36, 44, 0.88);
+  --glass-input: rgba(0, 0, 0, 0.26);
+  --glass-pill-bg: rgba(255, 255, 255, 0.07);
+
+  /* Blur & Specular Rim Highlights */
+  --blur-glass: blur(28px) saturate(180%);
+  --blur-heavy: blur(42px) saturate(195%);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-border-subtle: rgba(255, 255, 255, 0.08);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  --glass-rim-strong: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+
+  /* Text */
+  --text-main: rgba(255, 255, 255, 0.92);
+  --text-dim: rgba(235, 235, 245, 0.64);
+  --text-muted: rgba(235, 235, 245, 0.42);
+
+  /* macOS System Accents */
+  --accent: #0A84FF;
+  --accent-hover: #409CFF;
+  --accent-dim: rgba(10, 132, 255, 0.22);
+  --accent-glow: rgba(10, 132, 255, 0.35);
+  --green: #30D158;
+  --red: #FF453A;
+  --amber: #FFD60A;
+
+  /* Rulers */
+  --ruler-bg: rgba(28, 30, 36, 0.65);
+  --ruler-text: rgba(235, 235, 245, 0.58);
+  --ruler-tick: rgba(255, 255, 255, 0.18);
+
+  /* Squircle Radii */
+  --radius-window: 14px;
+  --radius-card: 12px;
+  --radius-control: 8px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-window: 0 22px 60px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.14);
+  --shadow-float: 0 12px 34px rgba(0, 0, 0, 0.42), var(--glass-rim);
+  --shadow-modal: 0 26px 70px rgba(0, 0, 0, 0.65), var(--glass-rim);
+
+  /* Spring Motion Curves */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur-med: 240ms;
+}
