@@ -252,3 +252,287 @@
                   <span><b>Colors:</b> Left-click swatch = Fill • Right-click = Outline.</span>
                   <span><b>Navigate:</b> Hold <b>Space + Drag</b> to pan • Mouse Wheel to zoom • <b>Ctrl+K</b> to search.</span>
                 </div>
+              </div>
+            </div>
+          </div>
+
+          <footer id="statusbar" class="glass-float-bar">
+            <span class="status-chip" id="st-coords">X: 0.00 mm  Y: 0.00 mm</span>
+            <span class="status-chip" id="st-sel">No selection</span>
+            <span class="status-chip" title="Left-click palette for Fill, Right-click for Outline">
+              Fill <span id="st-fill-chip" class="color-indicator"></span>
+            </span>
+            <span class="status-chip" id="st-stroke-chip-wrap" title="Click to open Outline Pen (F12)">
+              Line <span id="st-stroke-chip" class="color-indicator"></span>
+              <span id="st-stroke-width">1 pt</span>
+            </span>
+            <span class="status-hint" id="st-hint">Ready — Pick Tool (Space).</span>
+            <span class="status-chip" id="page-size-badge">210 × 297 mm</span>
+            <span class="status-chip zoom-pill" id="st-zoom">100%</span>
+          </footer>
+        </main>
+
+        <!-- Right Translucent Inspector & Color Rail -->
+        <aside id="docker-area">
+          <div id="docker-content">
+            <div class="inspector-top">
+              <div id="docker-tabs" class="segmented-pill">
+                <button class="docker-tab-btn active" data-docker="properties">Props</button>
+                <button class="docker-tab-btn" data-docker="objects">Objects</button>
+                <button class="docker-tab-btn" data-docker="align">Align</button>
+                <button class="docker-tab-btn" data-docker="effects">Effects</button>
+              </div>
+              <button id="btn-collapse-docker" class="obj-icon-btn" title="Collapse Inspector">✕</button>
+            </div>
+            <div class="docker-header-sub"><span id="docker-title">Object Properties</span></div>
+            <div id="pane-objects" class="docker-pane"></div>
+            <div id="pane-properties" class="docker-pane active"></div>
+            <div id="pane-align" class="docker-pane"></div>
+            <div id="pane-effects" class="docker-pane"></div>
+          </div>
+
+          <!-- Far-Right Color Palette Strip -->
+          <div id="palette-strip">
+            <div id="palette-swatches"></div>
+            <button id="palette-mode-btn" title="Switch Color Palette">RGB</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flyout container -->
+  <div id="flyout-menu" class="flyout-menu"></div>
+
+  <!-- Canvas Context Menu -->
+  <div id="canvas-context-menu"></div>
+
+  <!-- Modal: New Document / Page Setup -->
+  <div id="modal-doc" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span id="modal-doc-title">Create a New Document</span>
+        <button class="obj-icon-btn" data-close="modal-doc">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="dk-row"><label>Name</label><input id="doc-in-name" class="prop-input" value="Untitled-1" /></div>
+        <div class="dk-row"><label>Preset</label>
+          <select id="doc-in-preset" class="prop-select">
+            <option value="A4">A4 (210 × 297 mm)</option>
+            <option value="A3">A3 (297 × 420 mm)</option>
+            <option value="A5">A5 (148 × 210 mm)</option>
+            <option value="Letter">US Letter (8.5 × 11 in)</option>
+            <option value="Legal">US Legal (8.5 × 14 in)</option>
+            <option value="Card">Business Card (90 × 50 mm)</option>
+            <option value="Square">Social Square (1080 × 1080 px)</option>
+            <option value="HD">Full HD Screen (1920 × 1080 px)</option>
+            <option value="Custom">Custom Size</option>
+          </select>
+        </div>
+        <div class="dk-row"><label>Width</label><input id="doc-in-w" type="number" step="0.1" class="prop-input" value="210" /></div>
+        <div class="dk-row"><label>Height</label><input id="doc-in-h" type="number" step="0.1" class="prop-input" value="297" /></div>
+        <div class="dk-row"><label>Units</label>
+          <select id="doc-in-unit" class="prop-select">
+            <option value="mm">Millimeters (mm)</option>
+            <option value="cm">Centimeters (cm)</option>
+            <option value="in">Inches (in)</option>
+            <option value="pt">Points (pt)</option>
+            <option value="px">Pixels (px)</option>
+          </select>
+        </div>
+        <div class="dk-row"><label>Orientation</label>
+          <select id="doc-in-orient" class="prop-select">
+            <option value="portrait">Portrait</option>
+            <option value="landscape">Landscape</option>
+          </select>
+        </div>
+        <div id="doc-in-error" class="form-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="dk-btn" data-close="modal-doc">Cancel</button>
+        <button id="btn-doc-confirm" class="dk-btn primary">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Outline Pen (F12) -->
+  <div id="modal-outline" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>Outline Pen (F12)</span>
+        <button class="obj-icon-btn" data-close="modal-outline">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="dk-row"><label>Color</label><input id="ol-color" type="color" value="#000000" style="height:28px;" /></div>
+        <div class="dk-row"><label>No Outline</label><input id="ol-none" type="checkbox" style="flex:0;" /></div>
+        <div class="dk-row"><label>Width (pt)</label><input id="ol-width" type="number" step="0.25" min="0" class="prop-input" value="1" /></div>
+        <div class="dk-row"><label>Style</label>
+          <select id="ol-style" class="prop-select">
+            <option value="solid">Solid Line</option>
+            <option value="dashed">Dashed (- - -)</option>
+            <option value="dotted">Dotted (· · ·)</option>
+            <option value="dashdot">Dash-Dot (- · -)</option>
+          </select>
+        </div>
+        <div class="dk-row"><label>Line Cap</label>
+          <select id="ol-cap" class="prop-select">
+            <option value="butt">Butt</option>
+            <option value="round">Round</option>
+            <option value="square">Square</option>
+          </select>
+        </div>
+        <div class="dk-row"><label>Corners</label>
+          <select id="ol-join" class="prop-select">
+            <option value="miter">Miter</option>
+            <option value="round">Round</option>
+            <option value="bevel">Bevel</option>
+          </select>
+        </div>
+        <div id="ol-error" class="form-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="dk-btn" data-close="modal-outline">Cancel</button>
+        <button id="btn-ol-apply" class="dk-btn primary">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Fountain Fill (F11) -->
+  <div id="modal-fountain" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>Fountain Fill (F11)</span>
+        <button class="obj-icon-btn" data-close="modal-fountain">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="dk-row"><label>Type</label>
+          <select id="ff-type" class="prop-select">
+            <option value="linear">Linear Fountain</option>
+            <option value="radial">Radial Fountain</option>
+          </select>
+        </div>
+        <div class="dk-row"><label>From Color</label><input id="ff-c1" type="color" value="#0A84FF" style="height:28px;" /></div>
+        <div class="dk-row"><label>Mid Color</label><input id="ff-use-mid" type="checkbox" style="flex:0;" /><input id="ff-c2" type="color" value="#BF5AF2" style="height:28px;" /></div>
+        <div class="dk-row"><label>To Color</label><input id="ff-c3" type="color" value="#FF453A" style="height:28px;" /></div>
+        <div class="dk-row"><label>Angle (°)</label><input id="ff-angle" type="number" step="5" class="prop-input" value="0" /></div>
+      </div>
+      <div class="modal-footer">
+        <button class="dk-btn" data-close="modal-fountain">Cancel</button>
+        <button id="btn-ff-apply" class="dk-btn primary">Apply Fountain Fill</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Export -->
+  <div id="modal-export" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>Export Artwork</span>
+        <button class="obj-icon-btn" data-close="modal-export">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="dk-row"><label>Format</label>
+          <select id="exp-format" class="prop-select">
+            <option value="png">PNG — Portable Network Graphics</option>
+            <option value="jpg">JPG — JPEG Image</option>
+            <option value="jpeg">JPEG — JPEG Image</option>
+            <option value="webp">WEBP — Modern Web Image</option>
+            <option value="svg">SVG — Scalable Vector Graphics</option>
+            <option value="pdf">PDF — Vector Adobe PDF</option>
+            <option value="cdr">CDR — Native CorelDRAW (.cdr, requires CorelDRAW)</option>
+            <option value="eps">EPS — Encapsulated PostScript</option>
+            <option value="bmp">BMP — Windows Bitmap</option>
+            <option value="ico">ICO — Windows App Icon (Multi-size)</option>
+            <option value="html">HTML — Standalone Interactive SVG</option>
+          </select>
+        </div>
+        <div class="dk-row"><label>Area</label>
+          <select id="exp-scope" class="prop-select">
+            <option value="page">Current Page</option>
+            <option value="selection">Selected Objects Only</option>
+          </select>
+        </div>
+        <div class="dk-row" id="exp-dpi-row"><label>DPI / Scale</label>
+          <select id="exp-dpi" class="prop-select">
+            <option value="96">96 DPI (1x Screen)</option>
+            <option value="150">150 DPI (Medium)</option>
+            <option value="300" selected>300 DPI (Print Quality)</option>
+            <option value="600">600 DPI (Ultra High)</option>
+          </select>
+        </div>
+        <div class="dk-row" id="exp-quality-row" style="display:none;"><label>Quality</label>
+          <input id="exp-quality" type="range" min="10" max="100" value="92" style="flex:1;" />
+          <span id="exp-quality-lbl" style="font-size:11px;color:var(--text-dim);min-width:34px;text-align:right;">92%</span>
+        </div>
+        <div class="dk-row" id="exp-trans-row"><label>Transparent</label><input id="exp-trans" type="checkbox" style="flex:0;" checked /> <span style="font-size:11px;color:var(--text-dim);">Transparent background (PNG / WEBP / ICO)</span></div>
+        <div id="exp-error" class="form-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="dk-btn" data-close="modal-export">Cancel</button>
+        <button id="btn-exp-go" class="dk-btn primary">Export…</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Info / Shortcuts -->
+  <div id="modal-info" class="modal-backdrop">
+    <div class="modal-box" style="width:520px;">
+      <div class="modal-header">
+        <span id="modal-info-title">Keyboard Shortcuts</span>
+        <button class="obj-icon-btn" data-close="modal-info">✕</button>
+      </div>
+      <div id="modal-info-body" class="modal-body" style="max-height:65vh;"></div>
+      <div class="modal-footer">
+        <button class="dk-btn primary" data-close="modal-info">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmation / Save & Quit / Validation Alert -->
+  <div id="modal-confirm" class="modal-backdrop">
+    <div class="modal-box" style="width:420px;">
+      <div class="modal-header">
+        <span id="cf-title">Confirm Action</span>
+        <button class="obj-icon-btn" id="cf-x">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="cf-message" style="font-size:12.5px;line-height:1.55;color:var(--text-main);"></div>
+        <label id="cf-opt-wrap" style="display:none;align-items:center;gap:6px;font-size:11.5px;color:var(--text-dim);margin-top:4px;cursor:pointer;">
+          <input id="cf-opt-check" type="checkbox" />
+          <span id="cf-opt-label">Don't ask again this session</span>
+        </label>
+      </div>
+      <div id="cf-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Floating Rich Font Browser Popover -->
+  <div id="font-picker-popover">
+    <div class="fp-head">
+      <input id="fp-search" class="fp-search" type="text" placeholder="Search 260+ fonts, Designer, Hindi/Marathi…" autocomplete="off" />
+      <button id="fp-import-btn" class="fp-import-btn" title="Import .ttf / .otf / .woff / .woff2 font files">+ Import</button>
+    </div>
+    <div id="fp-cats" class="fp-cats"></div>
+    <div id="fp-list" class="fp-list"></div>
+  </div>
+
+  <!-- Drag & Drop Overlay -->
+  <div id="drop-overlay">
+    <div class="drop-box">
+      <div style="font-size:32px;">📂</div>
+      <div style="font-size:15px;font-weight:700;">Drop Files to Open or Import</div>
+      <div style="font-size:12px;color:var(--text-dim);">Supports .PPP, .CDR, .PDF, SVG, PNG, JPG, WEBP, GIF, BMP &amp; Font files (.TTF/.OTF/.WOFF)</div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="js/units.js"></script>
+  <script src="js/palettes.js"></script>
+  <script src="js/fonts.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/shaping.js"></script>
+  <script src="js/tools.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
