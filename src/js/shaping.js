@@ -437,4 +437,443 @@ window.PPPShaping = (() => {
       PPP.toast('Select a path with an outline');
     }
   }
+
+  // Clean adaptive polygon normal offsetter for Contour & Outline-to-Object
+  function offsetPath(path, dist) {
+    if (!path || !(path instanceof paper.Path)) return null;
+    const work = path.clone({ insert: false });
+    work.flatten(1.5);
+    const pts = work.segments.map((s) => s.point);
+    work.remove();
+    if (pts.length < 2) return null;
+
+    // Ensure consistent winding (clockwise positive area in screen coords)
+    let area = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p1 = pts[i];
+      const p2 = pts[(i + 1) % pts.length];
+      area += (p1.x * p2.y - p2.x * p1.y);
+    }
+    const sign = area >= 0 ? -1 : 1;
+    const d = dist * sign;
+
+    const n = pts.length;
+    const outPts = [];
+    for (let i = 0; i < n; i++) {
+      const prev = pts[(i - 1 + n) % n];
+      const cur = pts[i];
+      const next = pts[(i + 1) % n];
+      const v1 = cur.subtract(prev);
+      const v2 = next.subtract(cur);
+      if (v1.length < 1e-4 && v2.length < 1e-4) continue;
+      const n1 = v1.length > 1e-4 ? new paper.Point(-v1.y, v1.x).normalize() : new paper.Point(-v2.y, v2.x).normalize();
+      const n2 = v2.length > 1e-4 ? new paper.Point(-v2.y, v2.x).normalize() : n1;
+      let bis = n1.add(n2);
+      if (bis.length < 1e-4) bis = n1;
+      else bis = bis.normalize();
+      const dot = Math.max(0.35, bis.dot(n1));
+      const miterLen = Math.min(Math.abs(d) * 2.5, Math.abs(d) / dot) * Math.sign(d);
+      outPts.push(cur.add(bis.multiply(miterLen)));
+    }
+    const res = new paper.Path({ segments: outPts, closed: path.closed, insert: false });
+    res.simplify(0.4);
+    return res;
+  }
+
+  // Contour Effect (Inside / Outside / Center)
+  function applyContour({ direction = 'outside', steps = 3, offsetMm = 4, fillHex = '#74c0fc', strokeHex = '#1971c2' }) {
+    const sel = PPP.state.selectedItems;
+    if (!sel.length) return PPP.toast('Select an object for Contour');
+    const stepPx = U.toPx(offsetMm, 'mm');
+    const dirSign = direction === 'inside' ? -1 : 1;
+    const artLayer = PPP.getArtLayer();
+    const out = [];
+
+    sel.forEach((item) => {
+      const base = item instanceof paper.Shape ? toPathItem(item) : item;
+      if (!(base instanceof paper.Path)) return;
+      const group = new paper.Group({ name: 'Contour Group', insert: true });
+      const baseIdx = base.index;
+
+      const generated = [];
+      for (let s = steps; s >= 1; s--) {
+        const cPath = offsetPath(base, dirSign * stepPx * s);
+        if (!cPath) continue;
+        const t = s / steps;
+        const baseFill = base.fillColor ? base.fillColor : new paper.Color('#ffffff');
+        const targetFill = new paper.Color(fillHex);
+        cPath.fillColor = mixColors(baseFill, targetFill, t);
+        cPath.strokeColor = strokeHex || null;
+        cPath.strokeWidth = base.strokeWidth || 1;
+        generated.push(cPath);
+      }
+
+      if (direction === 'inside') {
+        group.addChild(base);
+        generated.reverse().forEach((g) => group.addChild(g));
+      } else {
+        generated.forEach((g) => group.addChild(g));
+        group.addChild(base);
+      }
+      artLayer.insertChild(baseIdx, group);
+      out.push(group);
+    });
+
+    if (out.length) {
+      PPP.setSelection(out);
+      PPP.pushHistory();
+      PPP.emit('objectsChanged');
+      PPP.toast(`Contour (${steps} steps) applied`);
+    }
+  }
+
+  function mixColors(c1, c2, t) {
+    const a = new paper.Color(c1);
+    const b = new paper.Color(c2);
+    return new paper.Color(
+      a.red + (b.red - a.red) * t,
+      a.green + (b.green - a.green) * t,
+      a.blue + (b.blue - a.blue) * t,
+      (a.alpha ?? 1) + ((b.alpha ?? 1) - (a.alpha ?? 1)) * t
+    );
+  }
+
+  // Drop Shadow Effect
+  function applyDropShadow({ dx = 8, dy = 8, blur = 12, opacity = 0.45, color = '#000000' }) {
+    const sel = PPP.state.selectedItems;
+    if (!sel.length) return PPP.toast('Select object(s) to apply Drop Shadow');
+    const col = new paper.Color(color);
+    col.alpha = opacity;
+    sel.forEach((it) => {
+      it.shadowColor = col;
+      it.shadowBlur = blur;
+      it.shadowOffset = new paper.Point(dx, dy);
+    });
+    PPP.pushHistory();
+    PPP.emit('selectionChanged');
+    PPP.toast('Drop Shadow applied');
+  }
+
+  function clearEffects() {
+    const sel = PPP.state.selectedItems;
+    if (!sel.length) return;
+    sel.forEach((it) => {
+      it.shadowColor = null;
+      it.shadowBlur = 0;
+      it.shadowOffset = new paper.Point(0, 0);
+      it.opacity = 1;
+    });
+    PPP.pushHistory();
+    PPP.emit('selectionChanged');
+    PPP.toast('Effects cleared');
+  }
+
+  // Blend between 2 selected objects
+  function applyBlend(steps = 8) {
+    const sel = PPP.state.selectedItems;
+    if (sel.length !== 2) return PPP.toast('Select exactly 2 objects to Blend');
+    const a = sel[0];
+    const b = sel[1];
+    const group = new paper.Group({ name: `Blend (${steps})`, insert: true });
+    const c1 = a.fillColor ? new paper.Color(a.fillColor) : new paper.Color('#339af0');
+    const c2 = b.fillColor ? new paper.Color(b.fillColor) : new paper.Color('#ff6b6b');
+
+    for (let i = 1; i <= steps; i++) {
+      const t = i / (steps + 1);
+      const stepItem = a.clone({ insert: false });
+      stepItem.position = a.position.add(b.position.subtract(a.position).multiply(t));
+      const sx = (b.bounds.width / Math.max(1, a.bounds.width));
+      const sy = (b.bounds.height / Math.max(1, a.bounds.height));
+      stepItem.scale(1 + (sx - 1) * t, 1 + (sy - 1) * t);
+      stepItem.rotation = (b.rotation - a.rotation) * t;
+      stepItem.fillColor = mixColors(c1, c2, t);
+      group.addChild(stepItem);
+    }
+    group.sendToBack();
+    b.bringToFront();
+    a.bringToFront();
+    PPP.setSelection([a, group, b]);
+    PPP.pushHistory();
+    PPP.emit('objectsChanged');
+    PPP.toast(`Blended ${steps} steps`);
+  }
+
+  // PowerClip (Place inside Frame / Extract)
+  function powerClipPlaceInside() {
+    const sel = PPP.state.selectedItems;
+    if (sel.length < 2) return PPP.toast('Select content + target frame (last/frontmost)');
+    const sorted = [...sel].sort((a, b) => a.index - b.index);
+    const frame = sorted[sorted.length - 1];
+    const contents = sorted.slice(0, -1);
+
+    const clipGroup = new paper.Group({ insert: false });
+    frame.parent.insertChild(frame.index, clipGroup);
+    const mask = frame.clone({ insert: false });
+    mask.fillColor = null;
+    mask.strokeColor = null;
+
+    clipGroup.addChild(mask);
+    contents.forEach((c) => clipGroup.addChild(c));
+    clipGroup.clipped = true;
+
+    // Preserve visible frame outline/fill behind or over
+    const borderFrame = frame.clone({ insert: false });
+    borderFrame.fillColor = null;
+    frame.remove();
+
+    const wrapper = new paper.Group({
+      children: [clipGroup, borderFrame],
+      name: 'PowerClip Frame'
+    });
+    wrapper.data = { isPowerClip: true };
+    PPP.setSelection([wrapper]);
+    PPP.pushHistory();
+    PPP.emit('objectsChanged');
+    PPP.toast('Placed inside PowerClip Frame');
+  }
+
+  function powerClipExtract() {
+    const sel = PPP.state.selectedItems;
+    const out = [];
+    let did = false;
+    sel.forEach((it) => {
+      if (it.data?.isPowerClip && it instanceof paper.Group) {
+        const clipGrp = it.children[0];
+        const border = it.children[1];
+        const art = PPP.getArtLayer();
+        if (clipGrp && clipGrp.children) {
+          const items = [...clipGrp.children].slice(1); // skip mask
+          items.forEach((c) => { art.addChild(c); out.push(c); });
+        }
+        if (border) {
+          border.name = 'PowerClip Frame';
+          art.addChild(border);
+          out.push(border);
+        }
+        it.remove();
+        did = true;
+      }
+    });
+    if (did) {
+      PPP.setSelection(out);
+      PPP.pushHistory();
+      PPP.emit('objectsChanged');
+      PPP.toast('PowerClip contents extracted');
+    } else {
+      PPP.toast('Select a PowerClip object to extract');
+    }
+  }
+
+  // Fit Text to Path
+  function fitTextToPath() {
+    const sel = PPP.state.selectedItems;
+    if (sel.length !== 2) return PPP.toast('Select 1 Text object + 1 Path');
+    const txt = sel.find((i) => i instanceof paper.PointText);
+    const path = sel.find((i) => i instanceof paper.Path || i instanceof paper.Shape);
+    if (!txt || !path) return PPP.toast('Select 1 Text object and 1 Path');
+
+    const p = path instanceof paper.Shape ? toPathItem(path) : path;
+    const str = txt.content || '';
+    const grp = new paper.Group({ name: `Text on Path: "${str.slice(0, 12)}"`, insert: true });
+    grp.data = { isTextOnPath: true };
+
+    const fontSize = txt.fontSize || 24;
+    const step = Math.min(fontSize * 0.68, (p.length * 0.92) / Math.max(1, str.length));
+    let offset = 12;
+
+    for (const ch of str) {
+      if (offset > p.length) break;
+      const pt = p.getPointAt(offset);
+      const tan = p.getTangentAt(offset);
+      if (pt && tan) {
+        const glyph = new paper.PointText({
+          point: pt,
+          content: ch,
+          fontFamily: txt.fontFamily,
+          fontSize: txt.fontSize,
+          fontWeight: txt.fontWeight,
+          fillColor: txt.fillColor ? txt.fillColor.clone() : '#000000'
+        });
+        glyph.rotate(tan.angle, pt);
+        grp.addChild(glyph);
+      }
+      offset += step;
+    }
+
+    txt.remove();
+    PPP.setSelection([grp, p]);
+    PPP.pushHistory();
+    PPP.emit('objectsChanged');
+    PPP.toast('Text fitted to path');
+  }
+
+  // Align & Distribute (Shortcuts + Align Inspector)
+  function align(mode, toPage = false) {
+    const sel = PPP.state.selectedItems;
+    if (!sel.length) return;
+    const pg = PPP.currentPage();
+    let refBounds;
+    if (toPage || sel.length === 1) {
+      refBounds = new paper.Rectangle(0, 0, pg.widthPx, pg.heightPx);
+    } else {
+      refBounds = PPP.getSelectionBounds();
+    }
+
+    sel.forEach((it) => {
+      const b = it.bounds;
+      if (mode === 'left') it.position.x += refBounds.left - b.left;
+      else if (mode === 'right') it.position.x += refBounds.right - b.right;
+      else if (mode === 'centerX') it.position.x += refBounds.center.x - b.center.x;
+      else if (mode === 'top') it.position.y += refBounds.top - b.top;
+      else if (mode === 'bottom') it.position.y += refBounds.bottom - b.bottom;
+      else if (mode === 'centerY') it.position.y += refBounds.center.y - b.center.y;
+      else if (mode === 'centerPage') {
+        it.position = new paper.Point(pg.widthPx / 2, pg.heightPx / 2);
+      }
+    });
+    PPP.renderOverlay();
+    PPP.pushHistory();
+    PPP.emit('selectionChanged');
+  }
+
+  function distribute(axis) {
+    const sel = [...PPP.state.selectedItems];
+    if (sel.length < 3) return PPP.toast('Select 3+ objects to distribute');
+    if (axis === 'horizontal') {
+      sel.sort((a, b) => a.bounds.center.x - b.bounds.center.x);
+      const minX = sel[0].bounds.center.x;
+      const maxX = sel[sel.length - 1].bounds.center.x;
+      const step = (maxX - minX) / (sel.length - 1);
+      sel.forEach((it, i) => { it.position.x = minX + step * i; });
+    } else {
+      sel.sort((a, b) => a.bounds.center.y - b.bounds.center.y);
+      const minY = sel[0].bounds.center.y;
+      const maxY = sel[sel.length - 1].bounds.center.y;
+      const step = (maxY - minY) / (sel.length - 1);
+      sel.forEach((it, i) => { it.position.y = minY + step * i; });
+    }
+    PPP.renderOverlay();
+    PPP.pushHistory();
+    PPP.emit('selectionChanged');
+  }
+
+  // Z-Order
+  function order(mode) {
+    const sel = PPP.state.selectedItems;
+    if (!sel.length) return;
+    sel.forEach((it) => {
+      if (mode === 'front') it.bringToFront();
+      else if (mode === 'back') it.sendToBack();
+      else if (mode === 'forward') {
+        const next = it.nextSibling;
+        if (next) it.insertAbove(next);
+      } else if (mode === 'backward') {
+        const prev = it.previousSibling;
+        if (prev) it.insertBelow(prev);
+      }
+    });
+    PPP.pushHistory();
+    PPP.emit('objectsChanged');
+  }
+
+  // Mirror H / V
+  function mirror(axis) {
+    const sel = PPP.state.selectedItems;
+    if (!sel.length) return;
+    const b = PPP.getSelectionBounds();
+    const center = b ? b.center : null;
+    sel.forEach((it) => {
+      it.scale(axis === 'h' ? -1 : 1, axis === 'v' ? -1 : 1, center || it.position);
+    });
+    PPP.renderOverlay();
+    PPP.pushHistory();
+    PPP.emit('selectionChanged');
+  }
+
+  // Copy / Cut / Paste / Duplicate (with Smart Step-and-Repeat)
+  function copySelected() {
+    const sel = PPP.state.selectedItems;
+    if (!sel.length) return;
+    PPP.state.clipboardJSON = sel.map((it) => it.exportJSON({ asString: true }));
+    PPP.toast(`Copied ${sel.length} object(s)`);
+  }
+
+  function cutSelected() {
+    if (!PPP.state.selectedItems.length) return;
+    copySelected();
+    deleteSelected();
+  }
+
+  function pasteClipboard() {
+    const clip = PPP.state.clipboardJSON;
+    if (!clip || !clip.length) return;
+    const artLayer = PPP.getArtLayer();
+    artLayer.activate();
+    const pasted = [];
+    clip.forEach((json) => {
+      const it = artLayer.importJSON(json);
+      if (it) {
+        it.position = it.position.add([12, 12]);
+        pasted.push(it);
+      }
+    });
+    PPP.setSelection(pasted);
+    PPP.pushHistory();
+    PPP.emit('objectsChanged');
+  }
+
+  function duplicateSelected() {
+    const sel = PPP.state.selectedItems;
+    if (!sel.length) return;
+    const artLayer = PPP.getArtLayer();
+    artLayer.activate();
+    const delta = PPP.state.smartDupDelta || new paper.Point(15, 15);
+    const dupes = sel.map((it) => {
+      const c = it.clone({ insert: true });
+      c.position = c.position.add(delta);
+      return c;
+    });
+    PPP.state.smartDupLastOrigin = dupes[0].position.clone();
+    PPP.setSelection(dupes);
+    PPP.pushHistory();
+    PPP.emit('objectsChanged');
+  }
+
+  function deleteSelected() {
+    const sel = PPP.state.selectedItems;
+    if (!sel.length) return;
+    const count = sel.length;
+    sel.forEach((it) => it.remove());
+    PPP.clearSelection();
+    PPP.pushHistory();
+    PPP.emit('objectsChanged');
+    PPP.toast(`Deleted ${count} object(s) — Ctrl+Z to undo`);
+  }
+
+  return {
+    toPathItem,
+    booleanOp,
+    groupSelected,
+    ungroupSelected,
+    combineSelected,
+    breakApartSelected,
+    convertToCurves,
+    convertOutlineToObject,
+    applyContour,
+    applyDropShadow,
+    clearEffects,
+    applyBlend,
+    powerClipPlaceInside,
+    powerClipExtract,
+    fitTextToPath,
+    align,
+    distribute,
+    order,
+    mirror,
+    copySelected,
+    cutSelected,
+    pasteClipboard,
+    duplicateSelected,
+    deleteSelected
+  };
 })();
