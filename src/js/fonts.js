@@ -316,4 +316,194 @@ window.PPPFonts = (() => {
     if (/\b(serif|times|georgia|garamond|palatino|cambria|baskerville|bodoni|century|book|antiqua|didot|caslon|constantia|sylfaen)\b/.test(f)) return 'Serif';
     return 'Sans-Serif';
   }
+
+  function isWebFont(family) {
+    const entry = CATALOG.find((c) => c.family.toLowerCase() === String(family || '').toLowerCase());
+    return !!(entry && entry.web);
+  }
+
+  function buildGoogleCssUrl(families) {
+    const params = families
+      .map((fam) => `family=${encodeURIComponent(fam).replace(/%20/g, '+')}:ital,wght@0,400;0,700;1,400;1,700`)
+      .join('&');
+    return `https://fonts.googleapis.com/css2?${params}&display=swap`;
+  }
+
+  function loadGoogleCss(families) {
+    const needed = families.filter((f) => isWebFont(f) && !loadedCssFonts.has(f));
+    if (!needed.length) return Promise.resolve(true);
+    const pendingKey = needed.join('|');
+    if (cssPromises.has(pendingKey)) return cssPromises.get(pendingKey);
+
+    const p = new Promise((resolve) => {
+      try {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = buildGoogleCssUrl(needed);
+        const timer = setTimeout(() => resolve(false), 4500);
+        link.onload = () => {
+          clearTimeout(timer);
+          needed.forEach((f) => loadedCssFonts.add(f));
+          resolve(true);
+        };
+        link.onerror = () => {
+          clearTimeout(timer);
+          resolve(false);
+        };
+        document.head.appendChild(link);
+      } catch (_) {
+        resolve(false);
+      }
+    });
+    needed.forEach((f) => cssPromises.set(f, p));
+    return p;
+  }
+
+  async function ensureFontLoaded(family) {
+    const fam = String(family || '').trim();
+    if (!fam) return false;
+    if (!isWebFont(fam)) return true;
+    if (loadedWebFonts.has(fam)) return true;
+    if (loadingPromises.has(fam)) return loadingPromises.get(fam);
+
+    const p = (async () => {
+      try {
+        if (!loadedCssFonts.has(fam)) {
+          await (cssPromises.get(fam) || loadGoogleCss([fam]));
+        }
+        if (document.fonts?.load) {
+          await Promise.race([
+            Promise.all([
+              document.fonts.load(`16px "${fam}"`),
+              document.fonts.load(`bold 16px "${fam}"`).catch(() => {})
+            ]),
+            new Promise((r) => setTimeout(r, 2500))
+          ]);
+        }
+        loadedWebFonts.add(fam);
+        if (window.paper?.view) window.paper.view.update();
+        return true;
+      } catch (_) {
+        return false;
+      }
+    })();
+
+    loadingPromises.set(fam, p);
+    return p;
+  }
+
+  async function preloadBatch(families) {
+    const pending = families.filter((f) => isWebFont(f) && !loadedCssFonts.has(f) && !cssPromises.has(f)).slice(0, 18);
+    if (!pending.length) return;
+    try {
+      const ok = await loadGoogleCss(pending);
+      if (ok && document.fonts?.load) {
+        pending.forEach((f) => {
+          document.fonts.load(`14px "${f}"`).catch(() => {});
+        });
+      }
+    } catch (_) {}
+  }
+
+  async function registerFontFaceFromBase64(family, base64, ext = 'ttf') {
+    if (!family || !base64) return false;
+    try {
+      const cleanB64 = base64.replace(/^data:[^;]+;base64,/, '');
+      const bin = atob(cleanB64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const face = new FontFace(family, bytes.buffer);
+      const loaded = await face.load();
+      document.fonts.add(loaded);
+      importedFontsMap.set(family.toLowerCase(), {
+        family,
+        category: classifyFamily(family),
+        tag: 'Imported',
+        imported: true,
+        web: false
+      });
+      if (window.paper?.view) window.paper.view.update();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function registerImportedMeta(entry) {
+    if (!entry || !entry.family) return;
+    importedFontsMap.set(entry.family.toLowerCase(), {
+      family: entry.family,
+      category: classifyFamily(entry.family),
+      tag: 'Imported',
+      imported: true,
+      web: false,
+      path: entry.path || null
+    });
+  }
+
+  function getMergedCatalog(systemFonts = []) {
+    const map = new Map();
+    const put = (item) => {
+      const key = item.family.toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, item);
+      } else {
+        const cur = map.get(key);
+        if (item.imported) cur.imported = true;
+        if (item.tag === 'Imported') cur.tag = 'Imported';
+        if (item.devanagari) cur.devanagari = true;
+      }
+    };
+
+    for (const imp of importedFontsMap.values()) {
+      put({ ...imp });
+    }
+    for (const c of CATALOG) {
+      put({ ...c, imported: false });
+    }
+    for (const sf of systemFonts) {
+      const fam = sf.family;
+      if (!fam) continue;
+      if (sf.imported) {
+        registerImportedMeta({ family: fam, path: sf.styles?.[0]?.path });
+      }
+      const cat = classifyFamily(fam);
+      put({
+        family: fam,
+        category: cat,
+        tag: sf.imported ? 'Imported' : 'System',
+        imported: !!sf.imported,
+        web: false,
+        devanagari: cat === 'Hindi / Marathi'
+      });
+    }
+    return Array.from(map.values());
+  }
+
+  function getExportFontStyleTag(items = []) {
+    const usedWeb = new Set();
+    const walk = (it) => {
+      if (!it) return;
+      if (it.className === 'PointText' && it.fontFamily && isWebFont(it.fontFamily)) {
+        usedWeb.add(it.fontFamily);
+      }
+      if (it.children) it.children.forEach(walk);
+    };
+    items.forEach(walk);
+    if (!usedWeb.size) return '';
+    return `@import url('${buildGoogleCssUrl(Array.from(usedWeb))}');`;
+  }
+
+  return {
+    CATEGORIES,
+    CATALOG,
+    classifyFamily,
+    isWebFont,
+    ensureFontLoaded,
+    preloadBatch,
+    registerFontFaceFromBase64,
+    registerImportedMeta,
+    getMergedCatalog,
+    getExportFontStyleTag
+  };
 })();
